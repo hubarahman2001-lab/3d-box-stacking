@@ -79,6 +79,42 @@
   #find b { position: absolute; left: -60px; width: 120px; top: 36px; text-align: center; font-size: 13px; color: #ffd23c;
     text-shadow: 0 1px 3px #000; pointer-events: none; }
   #winTime { font-size: 44px; font-weight: 800; margin: 8px 0 16px; color: #fff; }
+  /* mistakes counter */
+  #mist.bad { background: rgba(170, 40, 40, .85); border-color: #ff8a8a; }
+  #mist.flash { animation: flash .6s 2; }
+  @keyframes flash { 50% { transform: scale(1.15); background: #e04545; } }
+  /* the rules for this plan */
+  #rules { position: fixed; left: 12px; bottom: 12px; max-width: 290px; display: none; background: rgba(10, 14, 24, .8);
+    border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 8px 12px; font-size: 13px; line-height: 1.35; pointer-events: none; }
+  body.mouse #rules { bottom: 140px; }
+  #rules b { display: block; font-size: 12px; letter-spacing: .5px; color: #ffd23c; margin-bottom: 3px; }
+  #rules div { margin: 2px 0; }
+  /* turn buttons for touch screens (shown while carrying) */
+  #rotPad { position: fixed; right: 12px; bottom: 12px; display: none; gap: 6px; }
+  #rotPad button { background: rgba(10,14,24,.8); border: 1px solid rgba(255,255,255,.25); color: #fff; font-size: 14px; padding: 10px 12px; touch-action: none; }
+  @media (max-width: 640px) {            /* phones: turn buttons in a column above the walk pad's right side, smaller rules */
+    #rotPad { flex-direction: column; bottom: 140px; }
+    #rules { font-size: 11px; max-width: 200px; padding: 6px 9px; }
+  }
+  /* "get ready" card while the game measures your reach */
+  #calib { position: fixed; inset: 0; display: flex; pointer-events: none; z-index: 6; padding: 16px; }
+  #calib .card { margin: auto; background: rgba(30, 38, 56, .9); max-width: 460px; }
+  .bar { height: 12px; border-radius: 6px; background: rgba(255,255,255,.15); overflow: hidden; margin: 10px 0 6px; }
+  .bar i { display: block; height: 100%; width: 0; background: #5dff8f; }
+  #calibMsg { color: #ffd27a; font-weight: 600; min-height: 22px; margin: 6px 0 0; }
+  /* name box, results */
+  #name { width: 100%; font: inherit; font-size: 16px; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.25);
+    background: #141a26; color: #fff; margin-bottom: 12px; }
+  .stars { font-size: 40px; letter-spacing: 6px; color: #ffd23c; margin: 4px 0 2px; }
+  .stars span { color: rgba(255,255,255,.2); }
+  #winMistakes { margin: 0 0 14px; }
+  #winMistakes .tip { color: #9fb0d4; font-size: 13px; margin: 0 0 6px 26px; }
+  .card.wide { width: min(760px, 100%); }
+  .tablewrap { max-height: 55vh; overflow: auto; margin: 10px 0 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,.08); white-space: nowrap; }
+  th { position: sticky; top: 0; background: #283149; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: #c9d2e6; }
+  td.why { white-space: normal; color: #c9d2e6; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -88,8 +124,10 @@
 <div id="hud">
   <div class="pill" id="score">Placed 0 / 6</div>
   <div class="pill" id="time">0.0 s</div>
+  <div class="pill" id="mist">⚠ 0 mistakes</div>
   <div class="pill" id="hint">Show both hands to the camera</div>
   <div id="hudRight">
+    <button class="pill" id="recal" title="Measure your reach again (C)">📏 Re-measure</button>
     <button class="pill" id="mute" title="Sound on / off (M)">🔊</button>
     <button class="pill" id="pause" title="Pause (P or Esc)">❚❚</button>
     <button class="pill" id="restart">↻ Restart</button>
@@ -102,6 +140,18 @@
   <button data-k="left">◀</button><button data-k="back">▼</button><button data-k="right">▶</button>
 </div>
 <div id="find"><span>➜</span><b>go to next box</b></div>
+<div id="rules"></div>
+<div id="rotPad">
+  <button data-r="tipCCW" title="Tip left (Z)">↶ Tip</button><button data-r="tipCW" title="Tip right (X)">Tip ↷</button>
+  <button data-r="spinCCW" title="Spin left (Q)">⟲ Spin</button><button data-r="spinCW" title="Spin right (E)">Spin ⟳</button>
+</div>
+<div id="calib" class="hidden"><div class="card">
+  <h1>📏 Get ready</h1>
+  <p>Stand where you'll play, about <b>one big step back (1–1.5 m)</b>, so the camera sees you from the waist up. If you can, raise the laptop to chest height.</p>
+  <p>Now hold <b>both open hands up in front of your chest</b> and keep still.</p>
+  <div class="bar"><i id="calibBar"></i></div>
+  <p id="calibMsg">Can't see both hands yet</p>
+</div></div>
 <div class="guide" id="gL">✋</div><div class="guide" id="gR"><span>✋</span></div>
 <div class="hand" id="hL"></div><div class="hand" id="hR"></div>
 <div id="dwell"></div>
@@ -111,20 +161,24 @@
 <div id="menu" class="overlay">
   <div class="card">
     <h1>📦 3D Box Stacking</h1>
-    <p>Pick up the boxes and stack them in the yellow <b>build zone</b> exactly like the see-through plan shows. Sit about an arm's length from the laptop so the camera sees both hands.</p>
+    <p>Practise handling boxes the right way: pick them up, turn them the right way round and stack them in the yellow <b>build zone</b> exactly like the see-through plan shows, following the rules for each plan.</p>
     <div class="how">
+      <div>🧍 <b>Stand one big step back (1–1.5 m)</b>, laptop at chest height if you can. The game measures your reach when you start.</div>
       <div>✋📦🤚 <b>Hands on both sides of a box, then squeeze in</b> = lift it (outlines show where)</div>
       <div>📦 <b>Move your hands</b> = carry it · the box goes where you point</div>
+      <div>🔄 <b>Tilt your hands like a steering wheel</b> = tip the box over · <b>push one hand forward</b> = spin it</div>
       <div>👐 <b>Move your hands apart</b> = put it down</div>
       <div>🚶 <b>Point at a far box, or carry a box over the build zone, and hold still</b> = walk there</div>
       <div>↩️ <b>Hands at the left / right edge</b> = turn · <b>hands on the yellow arrow</b> = go to the next box</div>
-      <div style="opacity:.75">Mouse: hold on a box to carry it · click a far box or the yellow arrow to walk to it · W A S D or arrows = walk / turn · P = pause · M = sound</div>
+      <div style="opacity:.75">Mouse: hold on a box to carry it · Q / E or mouse wheel = spin it · Z / X = tip it · click a far box or the yellow arrow to walk to it · W A S D or arrows = walk / turn · P = pause · M = sound</div>
     </div>
+    <input id="name" maxlength="40" autocomplete="off" placeholder="Your name (your results are saved under it)">
     <button class="tut" id="tutorial">👋 New here? Try the tutorial first</button>
     <div class="row" id="levels"></div>
     <div id="best"></div>
     <button class="main" id="startCam">🎥 Start with camera</button>
-    <button class="alt" id="startMouse">Play with mouse / touch</button>
+    <button class="alt" id="startMouse" style="margin-bottom:8px">Play with mouse / touch</button>
+    <button class="alt" id="openResults">📋 Results</button>
     <p id="msg"></p>
   </div>
 </div>
@@ -132,12 +186,24 @@
 <div id="win" class="overlay hidden">
   <div class="card">
     <h1 id="winTitle">🎉 Built it!</h1>
+    <div class="stars" id="stars"></div>
     <p>Your time</p>
     <div id="winTime">0.0 s</div>
     <div id="winBest"></div>
+    <div class="how" id="winMistakes"></div>
     <button class="main" id="next">Next plan ▶</button>
     <button class="alt" id="again" style="margin-bottom:8px">Play again</button>
     <button class="alt" id="toMenu">Back to menu</button>
+  </div>
+</div>
+
+<div id="results" class="overlay hidden">
+  <div class="card wide">
+    <h1>📋 Results</h1>
+    <p id="resWho"></p>
+    <div class="tablewrap"><table id="resTable"></table></div>
+    <button class="main" id="resClose">Close</button>
+    <button class="alt" id="resClear">Clear all results on this laptop</button>
   </div>
 </div>
 
@@ -170,33 +236,60 @@ const SIDE_REACH = 0.25;         // how far out from the box's sides (part of th
 // walking and turning
 const DWELL = 0.7;               // seconds you hold still pointing at something to walk / turn there
 const TURN_EDGE = 0.1;           // hands this close to the left / right screen edge = turning
-const REACH = 0.6;               // how much of the camera picture covers the whole screen (smaller = less arm movement)
+// turning the box you carry
+const ROT_TILT = 0.6;            // tilt your hands this much (radians, 0.6 = about 35°) like a steering wheel = tip the box over
+const ROT_SPIN = 1.22;           // one hand looks this many times bigger than the other (pushed towards the camera) = spin the box
+const ROT_HOLD = 0.25;           // seconds to hold a tilt / push before the box turns
+// measuring your reach when you start ("get ready")
+const CALIB_TIME = 1.5;          // seconds to hold both hands still in front of your chest
+const REACH_X = 5.2, REACH_Y = 3.6;   // how many palm lengths of hand movement cover the screen across / up and down
 const SMOOTH = 0.35;             // 0..1, higher = pointer follows faster but shakes more
 const GRAVITY = 18;              // how fast a dropped box falls
 const WALK_SPEED = 3.2;          // how fast you walk
 const TURN_SPEED = 1.6;          // how fast you turn
 const SNAP = 0.7;                // how close a dropped box must be to a spot in the plan to click into it
-const KINDS = [                  // the three kinds of box
-  { letter: 'A', color: '#e85d4a' },
-  { letter: 'B', color: '#f2b632' },
-  { letter: 'C', color: '#3d8bfd' }
+// ===== EXAMPLE box types and rules: replace these with your company's real ones =====
+// BOX TYPES. key = the letter used for this type in the plans below. kg is printed on the box.
+const TYPES = [
+  { key: 'H', name: 'Heavy',   kg: 20, color: '#d64545' },
+  { key: 'M', name: 'Medium',  kg: 10, color: '#e08a1e' },
+  { key: 'L', name: 'Light',   kg: 4,  color: '#2f9a5f' },
+  { key: 'F', name: 'Fragile', kg: 3,  color: '#8a5cd6', fragile: true }
 ];
+// THE RULES. Each plan lists which of these it checks. Breaking one counts as a mistake, and the trainee
+// is told why (text = shown on screen during the plan, tip = shown on the results screen).
+const RULES = {
+  upright:    { icon: '⬆️', text: 'This side up: the arrows on the box point up',     tip: 'Turn the box so its arrows point up before you put it down.' },
+  labelOut:   { icon: '🏷️', text: 'Label facing out, towards you',                     tip: 'Spin the box so its white label faces out of the stack.' },
+  heavyLow:   { icon: '🏋️', text: 'Heavy boxes low: never on top of lighter boxes',    tip: 'Put the heaviest boxes down first, at the bottom.' },
+  fragileTop: { icon: '🍷', text: 'Nothing on top of a fragile box',                   tip: 'Fragile boxes go last, on the top layer.' },
+  order:      { icon: '🧱', text: 'Build from the bottom up, one layer at a time',     tip: 'Fill each layer before starting the one above it.' },
+  wrongSpot:  { icon: '📍', text: 'Each box on its own spot in the plan',              tip: 'Match the box to the see-through box in the plan: same type, same way round.' }
+};
 // THE PLANS, played in this order ("Next plan" goes down the list).
 // layers: one entry per layer, bottom layer first.
-//   A layer can be one row of letters:            ['A', 'B', 'C']
-//   or several rows, front row first (deeper plans): [ ['A', 'B'], ['C', '.'] ]   '.' = no box there
+//   A layer can be one row of box letters:          ['H', 'H', 'M']
+//   or several rows, front row first (deeper plans): [ ['H', 'H'], ['M', '.'] ]   '.' = no box there
 //   Each row is centred, so a shorter row sits in the middle (that's how the pyramids work).
-// extra: spare boxes that are NOT in the plan, so you have to pick the right letter.
+// rules: which RULES this plan checks ('order' and 'wrongSpot' always apply).
+// tipped: the share of boxes that start the wrong way round (0 = none, 1 = all).
+// extra: spare boxes that are NOT in the plan, so you have to pick the right ones.
 const LEVELS = [
-  { id: 'wall',    name: 'Wall',        tag: 'Easy',   extra: 0, layers: [ ['A', 'B', 'C'], ['A', 'B', 'C'] ] },
-  { id: 'tower',   name: 'Tower',       tag: 'Easy',   extra: 1, layers: [ ['A'], ['B'], ['C'], ['A'] ] },
-  { id: 'pyramid', name: 'Pyramid',     tag: 'Normal', extra: 1, layers: [ ['A', 'B', 'C'], ['C', 'A'], ['B'] ] },
-  { id: 'lshape',  name: 'L-shape',     tag: 'Normal', extra: 2, layers: [ [['A', 'B', 'C'], ['C', '.', '.']], [['B', '.', '.'], ['A', '.', '.']] ] },
-  { id: 'cube',    name: 'Cube',        tag: 'Hard',   extra: 2, layers: [ [['A', 'B'], ['C', 'A']], [['B', 'C'], ['A', 'B']] ] },
-  { id: 'big',     name: 'Big pyramid', tag: 'Hard',   extra: 3, layers: [ ['A', 'B', 'C', 'A'], ['B', 'C', 'B'], ['C', 'A'], ['B'] ] }
+  { id: 'wall',    name: 'Wall',        tag: 'Easy',   extra: 0, tipped: 0.3, rules: ['upright', 'heavyLow'],
+    layers: [ ['H', 'H', 'H'], ['M', 'M', 'M'] ] },
+  { id: 'tower',   name: 'Tower',       tag: 'Easy',   extra: 1, tipped: 0.4, rules: ['upright', 'heavyLow', 'fragileTop'],
+    layers: [ ['H'], ['M'], ['L'], ['F'] ] },
+  { id: 'pyramid', name: 'Pyramid',     tag: 'Normal', extra: 1, tipped: 0.4, rules: ['upright', 'labelOut', 'heavyLow'],
+    layers: [ ['H', 'H', 'H'], ['M', 'M'], ['L'] ] },
+  { id: 'lshape',  name: 'L-shape',     tag: 'Normal', extra: 2, tipped: 0.5, rules: ['upright', 'labelOut', 'heavyLow', 'fragileTop'],
+    layers: [ [['H', 'H', 'H'], ['H', '.', '.']], [['M', '.', '.'], ['L', '.', '.']], [['F', '.', '.'], ['.', '.', '.']] ] },
+  { id: 'cube',    name: 'Cube',        tag: 'Hard',   extra: 2, tipped: 0.5, rules: ['upright', 'labelOut', 'heavyLow', 'fragileTop'],
+    layers: [ [['H', 'H'], ['H', 'H']], [['M', 'L'], ['M', 'F']] ] },
+  { id: 'big',     name: 'Big pyramid', tag: 'Hard',   extra: 3, tipped: 0.5, rules: ['upright', 'labelOut', 'heavyLow', 'fragileTop'],
+    layers: [ ['H', 'H', 'H', 'H'], ['M', 'M', 'M'], ['L', 'L'], ['F'] ] }
 ];
-// the tutorial: one box right in front of you
-const TUTORIAL = { id: 'tutorial', name: 'Tutorial', tag: '', extra: 0, layers: [ ['B'] ] };
+// the tutorial: one box right in front of you, lying on its side
+const TUTORIAL = { id: 'tutorial', name: 'Tutorial', tag: '', extra: 0, tipped: 0, rules: ['upright', 'labelOut'], layers: [ ['M'] ] };
 const GAP = 0.9;                 // distance between boxes that sit side by side in the plan
 const BUILD = { x: 0, z: -5.6, w: 6, d: 3 };                           // where the build zone is, and its size
 const ROOM = { minX: -7.4, maxX: 7.4, minZ: -7.4, maxZ: 8.4, maxY: 4.5 };   // boxes can't leave this space
@@ -287,21 +380,98 @@ let apartHist = [];              // how far apart the hands were over the last s
 let lastMagnet = null, lastMagnetT = 0;   // the plan spot the box was on just before you let go
 let gripApart = 0, gripSpan = 0.2;   // how far apart the hands were when they lifted the box (palm lengths / screen)
 let camStream = null;            // the running camera, so it can be switched off in the menu
+// your reach, measured when you start: where your hands rest (cx, cy) and how far they move to cover the screen (rx, ry)
+const cal = { cx: 0.5, cy: 0.5, rx: 0.6, ry: 0.6 };
+let calibrating = false, calibT = 0, calibSamples = [];
+let rotWant = null, rotT = 0, rotArmed = true;   // the turn your hands are asking for, how long, and whether they've been back to neutral
+let mistakes = {};               // this round's mistakes: { rule: count }
+let wheelAcc = 0;                // mouse wheel spin (adds up until it's enough for one turn)
 
 // ================= BUILD THE 3D ROOM =================
-function labelTexture(color, letter, faded) {
+// ----- what the boxes look like: cardboard, "this way up" arrows, a label with the type and weight -----
+function cardboard(g) {
+  g.fillStyle = '#c99d63'; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = 'rgba(110, 70, 25, .13)'; g.lineWidth = 2;
+  for (let i = 8; i < 256; i += 13) { g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke(); }
+  g.strokeStyle = 'rgba(90, 58, 20, .45)'; g.lineWidth = 6; g.strokeRect(3, 3, 250, 250);
+}
+function upArrows(g, y, size, color) {             // two arrows pointing up, with a bar underneath (the usual "this way up" sign)
+  g.fillStyle = color;
+  const s = size / 60;
+  for (const x of [128 - 32 * s, 128 + 32 * s]) {
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x - 20 * s, y + 26 * s); g.lineTo(x - 8 * s, y + 26 * s); g.lineTo(x - 8 * s, y + 52 * s);
+    g.lineTo(x + 8 * s, y + 52 * s); g.lineTo(x + 8 * s, y + 26 * s); g.lineTo(x + 20 * s, y + 26 * s); g.closePath(); g.fill();
+  }
+  g.fillRect(128 - 58 * s, y + 58 * s, 116 * s, 7 * s);
+}
+function glass(g, x, y, s, color) {                // the "fragile" wine glass
+  g.strokeStyle = color; g.lineWidth = s * 0.11; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x - s * 0.33, y); g.quadraticCurveTo(x - s * 0.33, y + s * 0.55, x, y + s * 0.58);
+  g.quadraticCurveTo(x + s * 0.33, y + s * 0.55, x + s * 0.33, y); g.closePath(); g.stroke();
+  g.beginPath(); g.moveTo(x, y + s * 0.58); g.lineTo(x, y + s); g.moveTo(x - s * 0.24, y + s); g.lineTo(x + s * 0.24, y + s); g.stroke();
+}
+function faceCanvas(t, face) {
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d');
-  g.fillStyle = color; g.fillRect(0, 0, 256, 256);
-  if (faded) { g.fillStyle = 'rgba(20,26,38,.45)'; g.fillRect(0, 0, 256, 256); }
-  g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 18; g.strokeRect(9, 9, 238, 238);
-  g.fillStyle = '#fff'; g.font = 'bold 150px system-ui, sans-serif';
+  cardboard(g);
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(letter, 128, 138);
+  if (face === 'side') {
+    upArrows(g, 18, 60, '#1d1d1d');
+    g.fillStyle = '#1d1d1d'; g.font = 'bold 20px system-ui, sans-serif'; g.fillText('THIS WAY UP', 128, 106);
+    if (t.fragile) { glass(g, 128, 126, 62, '#c62828'); g.fillStyle = '#c62828'; g.font = 'bold 24px system-ui, sans-serif'; g.fillText('FRAGILE', 128, 206); }
+    else { g.fillStyle = t.color; g.fillRect(58, 150, 140, 62); g.fillStyle = '#fff'; g.font = 'bold 40px system-ui, sans-serif'; g.fillText(t.kg + ' kg', 128, 183); }
+  } else if (face === 'front') {                    // the label side
+    upArrows(g, 10, 34, '#1d1d1d');
+    g.fillStyle = '#fbfaf5'; g.fillRect(30, 62, 196, 178);
+    g.fillStyle = t.color; g.fillRect(30, 62, 196, 46);
+    g.fillStyle = '#fff'; g.font = 'bold 32px system-ui, sans-serif'; g.fillText(t.name.toUpperCase(), 128, 87);
+    g.fillStyle = '#1d1d1d'; g.font = 'bold 50px system-ui, sans-serif'; g.fillText(t.kg + ' kg', 128, 144);
+    if (t.fragile) glass(g, 196, 120, 34, '#c62828');
+    g.fillStyle = '#1d1d1d';
+    for (let x = 50, i = 0; x < 206; i++) { const w = [3, 2, 5, 2, 3, 6, 2][i % 7]; g.fillRect(x, 182, w, 44); x += w + 3; }
+  } else if (face === 'top') {
+    g.fillStyle = 'rgba(160, 112, 50, .55)'; g.fillRect(100, 0, 56, 256);   // packing tape
+    g.fillStyle = t.color; g.fillRect(12, 12, 56, 56);
+    g.fillStyle = '#1d1d1d'; g.font = 'bold 26px system-ui, sans-serif'; g.fillText('TOP', 190, 40);
+  }
   return new THREE.CanvasTexture(c);
 }
+const TEXTURES = [];               // per type: [ +x, -x, +y, -y, +z, -z ] faces (made when the 3D room is built)
+function makeTextures() {
+  AXIS_X = new THREE.Vector3(1, 0, 0); AXIS_Y = new THREE.Vector3(0, 1, 0); AXIS_Z = new THREE.Vector3(0, 0, 1);
+  for (const t of TYPES) {
+    const side = faceCanvas(t, 'side');
+    TEXTURES.push([side, side, faceCanvas(t, 'top'), faceCanvas(t, 'bottom'), faceCanvas(t, 'front'), side]);
+  }
+}
+function boxMaterials(kind) { return TEXTURES[kind].map(map => new THREE.MeshStandardMaterial({ map, roughness: 0.85 })); }
+function ghostMaterials(kind) { return TEXTURES[kind].map(map => new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0.2, depthWrite: false })); }
+
+// ----- which way round a box is -----
+let AXIS_X, AXIS_Y, AXIS_Z;       // set once three.js has loaded (see makeTextures)
+const yawQ = a => new THREE.Quaternion().setFromAxisAngle(AXIS_Y, a);
+// round a turn to the nearest of the 24 ways a box can sit (every side down, each turned 4 ways)
+function snapQ(q) {
+  const x = new THREE.Vector3(), y = new THREE.Vector3(), z = new THREE.Vector3();
+  new THREE.Matrix4().makeRotationFromQuaternion(q).extractBasis(x, y, z);
+  const axis = v => { const a = [Math.abs(v.x), Math.abs(v.y), Math.abs(v.z)], i = a.indexOf(Math.max(...a)), r = new THREE.Vector3(); r.setComponent(i, Math.sign(v.getComponent(i)) || 1); return r; };
+  const ny = axis(y);
+  const nz = axis(z.clone().addScaledVector(ny, -z.dot(ny)));
+  const nx = new THREE.Vector3().crossVectors(ny, nz);
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(nx, ny, nz));
+}
+function hasRule(r) { return (level.rules || []).includes(r); }
+// which rule a box turned this way breaks ('upright' or 'labelOut'), or null if it's the right way round
+function orientIssue(q) {
+  if (hasRule('upright') && AXIS_Y.clone().applyQuaternion(q).y < 0.9) return 'upright';
+  if (hasRule('labelOut') && AXIS_Z.clone().applyQuaternion(q).z < 0.9) return 'labelOut';
+  return null;
+}
+// a box's turn in the room, rounded: for a carried box, the way it would sit if you put it down now
+function heldWorldQ() { return snapQ(yawQ(player.yaw).multiply(held.rq)); }
 
 function buildScene() {
+  makeTextures();
   renderer = new THREE.WebGLRenderer({ canvas: $('scene'), antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
@@ -384,12 +554,12 @@ function buildPlan() {
   level.layers.forEach((layer, lv) => {
     const rows = Array.isArray(layer[0]) ? layer : [layer];          // one row, or several rows front to back
     rows.forEach((row, r) => row.forEach((letter, i) => {
-      const kind = KINDS.findIndex(k => k.letter === letter);
+      const kind = TYPES.findIndex(k => k.key === letter);
       if (kind < 0) return;                                          // '.' = no box here
       const s = { x: BUILD.x + (i - (row.length - 1) / 2) * GAP, y: BOX / 2 + lv * BOX,
         z: BUILD.z + ((rows.length - 1) / 2 - r) * GAP, level: lv, kind, filled: false, open: false };
-      s.ghost = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: labelTexture(KINDS[kind].color, letter), transparent: true, opacity: 0.2, depthWrite: false }));
-      s.edges = new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ color: KINDS[kind].color, transparent: true }));
+      s.ghost = new THREE.Mesh(geo, ghostMaterials(kind));     // shows the box the right way round: arrows up, label out
+      s.edges = new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ color: TYPES[kind].color, transparent: true }));
       s.ghost.position.set(s.x, s.y, s.z); s.edges.position.copy(s.ghost.position);
       scene.add(s.ghost); scene.add(s.edges);
       slots.push(s);
@@ -405,15 +575,18 @@ function inZone(x, z, m) {
 
 // works out which plan spots are done, and which can be filled next (the ones with boxes underneath)
 function updateSlots(t) {
+  const at = (b, s) => Math.abs(b.mesh.position.x - s.x) < 0.12 && Math.abs(b.mesh.position.z - s.z) < 0.12 && Math.abs(b.mesh.position.y - s.y) < 0.12;
   for (const s of slots) {
-    s.filled = boxes.some(b => !b.held && b.resting && b.kind === s.kind &&
-      Math.abs(b.mesh.position.x - s.x) < 0.12 && Math.abs(b.mesh.position.z - s.z) < 0.12 && Math.abs(b.mesh.position.y - s.y) < 0.12);
+    // done = the right type of box, sitting there the right way round
+    s.filled = boxes.some(b => !b.held && b.resting && b.kind === s.kind && at(b, s) && !orientIssue(b.q));
+    s.taken = !s.filled && boxes.some(b => !b.held && b.resting && at(b, s));   // a box is there, but the wrong way round
   }
   for (const s of slots) {
-    s.open = !s.filled && slots.every(o => o.level !== s.level - 1 || Math.abs(o.x - s.x) > BOX * 0.95 || Math.abs(o.z - s.z) > BOX * 0.95 || o.filled);
+    s.open = !s.filled && !s.taken && slots.every(o => o.level !== s.level - 1 || Math.abs(o.x - s.x) > BOX * 0.95 || Math.abs(o.z - s.z) > BOX * 0.95 || o.filled);
     const wanted = held && s.open && held.kind === s.kind;          // the carried box belongs here
-    s.ghost.visible = s.edges.visible = !s.filled;
-    s.ghost.material.opacity = wanted ? 0.4 + 0.2 * Math.sin(t / 130) : s.open ? 0.24 : 0.07;
+    s.ghost.visible = s.edges.visible = !s.filled && !s.taken;
+    const op = wanted ? 0.4 + 0.2 * Math.sin(t / 130) : s.open ? 0.24 : 0.07;
+    s.ghost.material.forEach(m => { m.opacity = op; });
     s.edges.material.opacity = s.open ? 1 : 0.25;
   }
 }
@@ -423,7 +596,9 @@ function newGame() {
   boxes.forEach(b => scene.remove(b.mesh));
   boxes = []; held = null; hover = null; magnet = null; landRing.visible = false;
   autoGo = null; gripT = 0; rearm = null; apartHist = []; lastMagnet = null; dwell = { key: null, t: 0 }; note = ''; noteUntil = 0;
+  mistakes = {}; rotWant = null; rotT = 0; rotArmed = true; updateMistakes();
   buildPlan();
+  showRules();
   player.x = 0; player.z = 4.5; player.yaw = 0;
   placeCamera();
   const view = new THREE.Vector3();
@@ -431,12 +606,14 @@ function newGame() {
   const geo = new THREE.BoxGeometry(BOX, BOX, BOX);
   // one box for every spot in the plan, plus the spare ones
   const kinds = slots.map(s => s.kind);
-  for (let i = 0; i < (level.extra || 0); i++) kinds.push(Math.floor(Math.random() * KINDS.length));
+  for (let i = 0; i < (level.extra || 0); i++) kinds.push(Math.floor(Math.random() * TYPES.length));
   kinds.sort(() => Math.random() - 0.5);
   for (const kind of kinds) {
-    const mat = new THREE.MeshStandardMaterial({ map: labelTexture(KINDS[kind].color, KINDS[kind].letter), roughness: 0.7 });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.castShadow = true; mesh.receiveShadow = true; mesh.rotation.order = 'YXZ';
+    const mesh = new THREE.Mesh(geo, boxMaterials(kind));
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    // red outline, shown when the box is on its spot but the wrong way round
+    const warn = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xff3b3b }));
+    warn.scale.setScalar(1.04); warn.visible = false; mesh.add(warn);
     const free = () => boxes.every(o => Math.abs(o.mesh.position.x - mesh.position.x) > BOX * 1.4 || Math.abs(o.mesh.position.z - mesh.position.z) > BOX * 1.4);
     if (level === TUTORIAL) mesh.position.set(0, BOX / 2, player.z - WALK_STOP);   // right in front of you, in reach
     else {
@@ -452,8 +629,10 @@ function newGame() {
         ok = Math.hypot(mesh.position.x - player.x, mesh.position.z - player.z) > 2.4 && free();
       }
     }
+    const q = spawnTurn();
+    mesh.quaternion.copy(q);
     scene.add(mesh);
-    boxes.push({ mesh, kind, vy: 0, resting: true, held: false, wasRight: false });
+    boxes.push({ mesh, kind, q, rq: new THREE.Quaternion(), warn, vy: 0, resting: true, held: false, wasRight: false, justDropped: false });
   }
   tut = level === TUTORIAL ? { step: 0, sawLeft: false, sawRight: false } : null;
   timing = false; startTime = 0; playing = true; paused = false;
@@ -462,10 +641,61 @@ function newGame() {
   updateSlots(0); updateScore();
 }
 
-// is this box sitting in a spot of the plan that wants its letter? (then it's done and can't be picked up again)
+// how a new box starts out: some lie on their side or upside down, all face a random way
+function spawnTurn() {
+  const spin = yawQ(Math.floor(Math.random() * 4) * Math.PI / 2);
+  if (level === TUTORIAL)                                       // lying on its left side, label facing up: tip it, then spin it
+    return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0)));
+  if (Math.random() >= (level.tipped || 0)) return spin;        // standing the right way up
+  const downs = [[AXIS_Z, Math.PI / 2], [AXIS_Z, -Math.PI / 2], [AXIS_X, Math.PI / 2], [AXIS_X, -Math.PI / 2], [AXIS_X, Math.PI]];
+  const [axis, ang] = downs[Math.floor(Math.random() * downs.length)];
+  return spin.multiply(new THREE.Quaternion().setFromAxisAngle(axis, ang));
+}
+
+// is this box done: on a spot of the plan for its type, the right way round? (then it can't be picked up again)
 function isRight(b) {
   const p = b.mesh.position;
-  return !b.held && b.resting && slots.some(s => s.kind === b.kind && Math.abs(p.x - s.x) < 0.12 && Math.abs(p.z - s.z) < 0.12 && Math.abs(p.y - s.y) < 0.12);
+  return !b.held && b.resting && !orientIssue(b.q) &&
+    slots.some(s => s.kind === b.kind && Math.abs(p.x - s.x) < 0.12 && Math.abs(p.z - s.z) < 0.12 && Math.abs(p.y - s.y) < 0.12);
+}
+
+// ================= MISTAKES =================
+function addMistake(rule, msg) {
+  mistakes[rule] = (mistakes[rule] || 0) + 1;
+  note = '⚠️ ' + msg; noteUntil = performance.now() + 4000;
+  beep(160, 0.3, 'sawtooth', 0.07);
+  updateMistakes(true);
+}
+function mistakeCount() { return Object.values(mistakes).reduce((a, n) => a + n, 0); }
+function updateMistakes(flash) {
+  const n = mistakeCount(), el = $('mist');
+  el.textContent = '⚠ ' + n + (n === 1 ? ' mistake' : ' mistakes');
+  el.classList.toggle('bad', n > 0);
+  if (flash) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+}
+// why a box can't go on this spot of the plan: [rule, message]
+function wrongSpotReason(b, s) {
+  const T = TYPES[b.kind], S = TYPES[s.kind];
+  if (s.taken) return [null, 'That spot already has a box on it — move that one first'];
+  if (!s.open) return ['order', RULES.order.text + ' — fill the layer underneath first'];
+  if (hasRule('heavyLow') && T.kg > S.kg && s.level > 0) return ['heavyLow', 'Too heavy for up here: a ' + T.kg + ' kg box must not go on top of lighter boxes'];
+  if (hasRule('fragileTop') && T.fragile && slots.some(o => o.level > s.level && Math.abs(o.x - s.x) < BOX && Math.abs(o.z - s.z) < BOX))
+    return ['fragileTop', 'Fragile boxes go on top — other boxes would be stacked on this one'];
+  return ['wrongSpot', 'That spot is for a ' + S.name + ' (' + S.kg + ' kg) box'];
+}
+// a box you put down has landed: is it sitting on something it shouldn't be?
+function checkLanding(b, under) {
+  if (!b.justDropped) return;
+  b.justDropped = false;
+  if (isRight(b) || !under.list.length) return;
+  const T = TYPES[b.kind];
+  if (hasRule('fragileTop') && under.list.some(o => TYPES[o.kind].fragile)) {
+    addMistake('fragileTop', RULES.fragileTop.text + ' — it could be crushed');
+    if (inZone(b.mesh.position.x, b.mesh.position.z, 0.3)) pushOutOfZone(b);
+  } else if (hasRule('heavyLow') && under.list.some(o => TYPES[o.kind].kg < T.kg)) {
+    addMistake('heavyLow', 'A ' + T.kg + ' kg box must not go on top of lighter boxes');
+    if (inZone(b.mesh.position.x, b.mesh.position.z, 0.3)) pushOutOfZone(b);
+  }
 }
 
 function updateScore() {
@@ -570,6 +800,7 @@ function physics(dt) {
       if (!b.resting) {                    // just landed
         b.resting = true; b.vy = 0;
         updateSlots(performance.now());
+        checkLanding(b, under);
         const right = isRight(b);
         if (right && !b.wasRight) { beep(660, 0.12); setTimeout(() => beep(880, 0.18), 90); }
         else beep(120, 0.1, 'triangle', 0.18);
@@ -617,7 +848,7 @@ function findHover() {
   return best;
 }
 
-function setGlow(b, on) { b.mesh.material.emissive.setHex(on ? 0x444444 : 0x000000); }
+function setGlow(b, on) { b.mesh.material.forEach(m => m.emissive.setHex(on ? 0x3a3a3a : 0x000000)); }
 
 function tooFar(b) { return Math.hypot(b.mesh.position.x - player.x, b.mesh.position.z - player.z) > ARM_REACH; }
 
@@ -651,6 +882,8 @@ function handsApart() {
 
 function pickUp(b) {
   held = b; b.held = true; b.resting = false; b.vy = 0; b.wasRight = false;
+  b.rq = yawQ(-player.yaw).multiply(b.q);   // its turn as you see it, so it turns with you as you walk
+  b.warn.visible = false; rotWant = null; rotT = 0; rotArmed = false; wheelAcc = 0;
   if (hover) setGlow(hover, false);
   hover = null; gripT = 0; autoGo = null;
   if (tracked.length === 2) { gripApart = handsApart(); gripSpan = Math.max(0.06, tracked[1].u - tracked[0].u); }
@@ -663,19 +896,28 @@ function drop() {
   if (!held) return;
   const b = held; held = null; b.held = false; b.vy = 0;
   rearm = mode === 'cam' ? b : null;       // hands must leave this box before it can be lifted again
+  b.justDropped = true;
   const p = b.mesh.position;
-  b.mesh.rotation.set(0, 0, 0);
+  b.q = heldWorldQOf(b); b.mesh.quaternion.copy(b.q);      // it sits square, the way round you were holding it
   // letting go moves your hands, which can nudge the box off its spot: use the spot it was on a moment ago
   const recent = performance.now() - lastMagnetT < 450 && lastMagnet && lastMagnet.open && lastMagnet.kind === b.kind ? lastMagnet : null;
   const s = magnet || recent || slotNear(b, SNAP);
-  if (s) { p.x = s.x; p.z = s.z; p.y = Math.max(p.y, s.y); }      // click into the plan
-  else {
-    // dropped on a plan spot that wants a different letter, or one that isn't ready yet?
-    // Then it's pushed out of the build zone, so it can't get in the way of the right box.
+  if (s) {                                 // click into the plan
+    p.x = s.x; p.z = s.z; p.y = Math.max(p.y, s.y);
+    const issue = orientIssue(b.q);        // the right spot, but the wrong way round: it stays, outlined in red, and doesn't count
+    if (issue) {
+      b.warn.visible = true; b.justDropped = false;
+      addMistake(issue, issue === 'upright' ? 'Wrong way up! ' + RULES.upright.text + '. Pick it up and turn it.'
+                                            : 'Label facing the wrong way! ' + RULES.labelOut.text + '. Pick it up and spin it.');
+    }
+  } else {
+    // dropped on a plan spot it doesn't belong on? Then it's pushed out of the build zone, so it can't get in the way.
     const wrong = slots.find(o => !o.filled && Math.hypot(p.x - o.x, p.z - o.z) < SNAP);
     if (wrong) {
-      note = (wrong.kind !== b.kind ? 'That spot is for ' + KINDS[wrong.kind].letter + ' boxes' : 'Fill the layer underneath first') + ' — moved it out of the way';
-      noteUntil = performance.now() + 2800;
+      const [rule, msg] = wrongSpotReason(b, wrong);
+      if (rule) addMistake(rule, msg + ' — moved it out of the way');
+      else { note = msg; noteUntil = performance.now() + 3000; }
+      b.justDropped = false;
       pushOutOfZone(b);
     }
   }
@@ -742,14 +984,72 @@ function carry() {
   target.y = clamp(target.y, BOX / 2 + 0.02, ROOM.maxY);
   const p = held.mesh.position;
   p.lerp(target, 0.4);
-  // the box faces the way you face and tilts with your hands (it straightens up over a plan spot)
-  if (magnet) held.mesh.rotation.set(0, 0, 0);
-  else held.mesh.rotation.set(0, player.yaw, mode === 'cam' ? clamp(input.roll, -0.4, 0.4) : 0);
+  // the box turns with you as you walk, and leans a little as your hands start a tilt or a push (a preview of the turn).
+  // Over a plan spot it straightens up, square, so you can see exactly how it will sit.
+  let tq;
+  if (magnet) tq = heldWorldQ();
+  else {
+    tq = yawQ(player.yaw);
+    if (mode === 'cam' && tracked.length === 2 && rotArmed) {
+      const lean = clamp(input.roll / ROT_TILT, -1, 1) * 0.35, twist = clamp(Math.log(tracked[1].palm / tracked[0].palm) / Math.log(ROT_SPIN), -1, 1) * 0.35;
+      tq.multiply(new THREE.Quaternion().setFromAxisAngle(AXIS_Z, lean)).multiply(new THREE.Quaternion().setFromAxisAngle(AXIS_Y, twist));
+    }
+    tq.multiply(held.rq);
+  }
+  held.mesh.quaternion.slerp(tq, 0.3);
 
   // ring underneath: where it will land (green when it will click into the plan)
   landRing.visible = true;
   landRing.position.set(p.x, supportUnder(held) + 0.02, p.z);
   landRing.material.color.setHex(magnet || slotNear(held, SNAP) ? 0x5dff8f : 0xffffff);
+}
+
+// the way round a box would sit if you let go of it now
+function heldWorldQOf(b) { return snapQ(yawQ(player.yaw).multiply(b.rq)); }
+
+// turn the carried box a quarter turn. tip = like a steering wheel (seen from where you stand), spin = round, seen from above
+const TURNS = { tipCCW: ['z', 1], tipCW: ['z', -1], spinCCW: ['y', 1], spinCW: ['y', -1] };
+function turnQ(how) { const [a, dir] = TURNS[how]; return new THREE.Quaternion().setFromAxisAngle(a === 'z' ? AXIS_Z : AXIS_Y, dir * Math.PI / 2); }
+function turnHeld(how) {
+  if (!held || !TURNS[how]) return;
+  held.rq.premultiply(turnQ(how));
+  beep(TURNS[how][1] > 0 ? 640 : 560, 0.07);
+}
+
+// camera: tilt both hands like a steering wheel (past ROT_TILT) or push one hand towards the camera, and hold it = a quarter turn.
+// Then bring your hands back level before the next turn.
+function turnGesture(dt) {
+  if (!held || mode !== 'cam') return;
+  const two = performance.now() - trackedAt < 300 && tracked.length === 2;
+  if (!two) { rotT = 0; return; }
+  const ratio = tracked[1].palm / tracked[0].palm, roll = input.roll;
+  if (!rotArmed) {
+    if (Math.abs(roll) < ROT_TILT * 0.45 && Math.abs(Math.log(ratio)) < Math.log(ROT_SPIN) * 0.45) rotArmed = true;
+    rotT = 0; return;
+  }
+  const want = roll > ROT_TILT ? 'tipCCW' : roll < -ROT_TILT ? 'tipCW' : ratio > ROT_SPIN ? 'spinCCW' : ratio < 1 / ROT_SPIN ? 'spinCW' : null;
+  if (want !== rotWant) { rotWant = want; rotT = 0; }
+  else if (want && (rotT += dt) >= ROT_HOLD) { turnHeld(want); rotArmed = false; rotWant = null; rotT = 0; }
+}
+
+// what to tell someone carrying a box that's the wrong way round (null if it's fine)
+function turnAdvice(cam) {
+  const issue = orientIssue(heldWorldQ());
+  if (!issue) return null;
+  const rel = yawQ(-player.yaw).multiply(heldWorldQ());   // as you see it
+  if (issue === 'upright') {
+    const up = AXIS_Y.clone().applyQuaternion(rel);
+    if (up.x < -0.7) return cam ? '⬆️ It\'s on its side — tilt your hands to the RIGHT (right hand down) to stand it up' : '⬆️ It\'s on its side — press X (or Tip ↷) to stand it up';
+    if (up.x > 0.7) return cam ? '⬆️ It\'s on its side — tilt your hands to the LEFT (left hand down) to stand it up' : '⬆️ It\'s on its side — press Z (or ↶ Tip) to stand it up';
+    if (up.y < -0.7) return cam ? '⬆️ It\'s upside down — tilt your hands, level them, and tilt again' : '⬆️ It\'s upside down — press Z twice';
+    return cam ? '⬆️ It\'s lying on its back — push one hand forward to spin it, then tilt it up' : '⬆️ It\'s lying on its back — Q / E to spin it, then Z / X to stand it up';
+  }
+  // which way to spin it: the one quarter turn that brings the label round to face out, or two if it faces straight away
+  const after = how => AXIS_Z.clone().applyQuaternion(snapQ(turnQ(how).multiply(heldWorldQ()))).z > 0.9;
+  if (after('spinCCW')) return cam ? '🏷️ Label faces the wrong way — push your RIGHT hand towards the screen to spin it round to you' : '🏷️ Label faces the wrong way — press Q (or the wheel) to spin it round to you';
+  if (after('spinCW')) return cam ? '🏷️ Label faces the wrong way — push your LEFT hand towards the screen to spin it round to you' : '🏷️ Label faces the wrong way — press E (or the wheel) to spin it round to you';
+  return cam ? '🏷️ Label faces away — push one hand towards the screen, level your hands, and push again (two quarter turns)'
+             : '🏷️ Label faces away — press Q twice to spin it round to you';
 }
 
 // ================= HINTS =================
@@ -760,18 +1060,24 @@ function updateHint() {
   if (performance.now() < noteUntil) t = note;
   else if (tut) t = tutorialHint(cam, twoHands);
   else if (held) {
-    const letter = KINDS[held.kind].letter;
-    if (magnet || slotNear(held, SNAP)) t = cam ? 'Move your hands apart to put it down ✔' : 'Let go to put it down ✔';
+    // which way the label faces changes as you turn to walk, so only mention it once you're at the box's spot
+    const goal = heldGoal(), nearSpot = magnet || slotNear(held, SNAP) || (goal && Math.hypot(goal.x - player.x, goal.z - player.z) < 4);
+    const letter = TYPES[held.kind].name, issue = orientIssue(heldWorldQ());
+    const advice = issue === 'upright' || (issue === 'labelOut' && nearSpot) ? turnAdvice(cam) : null;
+    if (advice && (magnet || slotNear(held, SNAP))) t = 'Turn it first: ' + advice;
+    else if (advice && !dwell.key) t = advice;
+    else if (magnet || slotNear(held, SNAP)) t = cam ? 'Move your hands apart to put it down ✔' : 'Let go to put it down ✔';
     else if (dwell.key === 'zone' || dwell.key === 'find') t = 'Hold still — walking to the build zone…';
     else if (finderAt) t = 'Hold the box on the yellow arrow to go to its spot';
-    else if (!slots.some(s => !s.filled && s.kind === held.kind)) t = 'No spot needs ' + letter + ' any more — it’s a spare, put it down outside the zone';
-    else if (!slots.some(s => s.open && s.kind === held.kind)) t = 'No free spot for ' + letter + ' yet — build the layer underneath first';
+    else if (!slots.some(s => !s.filled && s.kind === held.kind)) t = 'No spot needs a ' + letter + ' box any more — it’s a spare, put it down outside the zone';
+    else if (!slots.some(s => s.open && s.kind === held.kind)) t = 'No free spot for a ' + letter + ' box yet — build the layer underneath first';
     else t = 'Point it at a glowing ' + letter + ' spot · hold it over the build zone to walk there';
   }
   else if (autoGo) t = autoGo.turnOnly ? 'Turning…' : 'Walking…';
   else if (cam && !twoHands) t = 'Show both hands to the camera 🙌';
   else if (finderAt && dwell.key === 'find') t = 'Hold still — going to the next box…';
   else if (hover && tooFar(hover)) t = cam ? 'Keep pointing at it — you’ll walk over 🚶' : 'Click it to walk over 🚶';
+  else if (hover && hover.warn.visible) t = cam ? 'Red outline = wrong way round: lift it, turn it, put it back ✋📦🤚' : 'Red outline = wrong way round: lift it, turn it, put it back';
   else if (hover) t = cam ? 'Hands on both sides of the box, then squeeze in to lift it ✋📦🤚' : 'Hold the button down to lift it';
   else if (finderAt) t = cam ? 'Hold your hands on the yellow arrow to go to the next box' : 'Click the yellow arrow to go to the next box';
   else t = cam ? 'Point at a box · hands at the left / right edge = turn' : 'Click a box · A / D or ◀ ▶ = turn';
@@ -779,7 +1085,8 @@ function updateHint() {
 }
 
 // ================= TUTORIAL =================
-// steps: 0 show both hands · 1 turn left and right · 2 lift the box · 3 carry it to the build zone · 4 put it down
+// steps: 0 show both hands · 1 turn left and right · 2 lift the box · 3 stand it upright · 4 spin the label to face you
+//        5 carry it to the build zone · 6 put it down
 function tutorialUpdate() {
   if (!tut) return;
   const cam = mode === 'cam';
@@ -793,8 +1100,14 @@ function tutorialUpdate() {
   }
   if (tut.step === 2 && held) tut.step = 3;
   if (tut.step >= 3 && !held) tut.step = 2;                           // put it down on the way: lift it again
-  if (tut.step === 3 && (magnet || slotNear(held, SNAP))) tut.step = 4;   // close enough: the box is pulled onto its spot
-  else if (tut.step === 4 && !(magnet || slotNear(held, SNAP))) tut.step = 3;
+  if (held && tut.step >= 3) {
+    const issue = orientIssue(heldWorldQ());
+    if (issue === 'upright') tut.step = 3;
+    else if (issue === 'labelOut') tut.step = 4;
+    else if (tut.step < 5) tut.step = 5;
+    if (tut.step === 5 && (magnet || slotNear(held, SNAP))) tut.step = 6;   // close enough: the box is pulled onto its spot
+    else if (tut.step === 6 && !(magnet || slotNear(held, SNAP))) tut.step = 5;
+  }
   if (tut.step > before) beep(740, 0.1);
 }
 
@@ -807,18 +1120,20 @@ function tutorialHint(cam, twoHands) {
   else if (tut.step === 2) s = finderAt ? (cam ? 'Hold your hands on the yellow arrow to go back to the box' : 'Click the yellow arrow to go back to the box')
                             : cam ? (twoHands ? 'Hands on the outlines either side of the box, then squeeze in ✋📦🤚' : 'Show both hands to the camera 🙌')
                             : 'Point at the box and hold the button down to lift it';
-  else if (tut.step === 3) s = dwell.key ? 'Hold still — walking…' : finderAt ? 'Hold the box on the yellow arrow to go to its spot'
+  else if (tut.step === 3 || tut.step === 4) s = turnAdvice(cam) || 'Good — it\'s the right way round';
+  else if (tut.step === 5) s = dwell.key ? 'Hold still — walking…' : finderAt ? 'Hold the box on the yellow arrow to go to its spot'
                             : 'Point the box at the yellow BUILD ZONE and hold still to walk there';
   else s = (cam ? 'Move your hands apart' : 'Let go') + ' to put it down ✔';
-  return 'Tutorial ' + (tut.step + 1) + '/5 · ' + s;
+  return 'Tutorial ' + (tut.step + 1) + '/7 · ' + s;
 }
 
 // ================= WALKING =================
 // walk by yourself to stand `stop` away from a place, facing it (or with turnOnly, just turn to face it).
 // The spot to stand on is chosen clear of boxes, trying a few angles round the place, so you never end up inside one.
-function walkTo(x, z, stop, turnOnly) {
+function walkTo(x, z, stop, turnOnly, fromFront) {
   if (turnOnly || !stop) { autoGo = { x, z, turnOnly: true, face: { x, z } }; beep(440, 0.06); return; }
-  const base = Math.atan2(player.x - x, player.z - z);          // the side of the place you're coming from
+  // the side of the place you're coming from; the build zone is always approached from the front, so "facing you" = facing out
+  const base = fromFront ? 0 : Math.atan2(player.x - x, player.z - z);
   const clear = (sx, sz) => sx > WALK.minX && sx < WALK.maxX && sz > WALK.minZ && sz < WALK.maxZ &&
     boxes.every(b => b.held || b.mesh.position.y > BOX * 1.2 ||
       Math.hypot(Math.max(Math.abs(sx - b.mesh.position.x) - BOX / 2, 0), Math.max(Math.abs(sz - b.mesh.position.z) - BOX / 2, 0)) > PLAYER_R + 0.05);
@@ -857,7 +1172,7 @@ function heldGoal() {
 
 // the yellow arrow: carrying a box = walk to the build zone; empty-handed = walk over to the nearest box still needed
 function goToNextBox() {
-  if (held) { const s = heldGoal(); if (s) walkTo(s.x, s.z, 2.8); return; }
+  if (held) { const s = heldGoal(); if (s) walkTo(s.x, s.z, 2.8, false, true); return; }
   const b = nearestNeeded();
   if (b) walkTo(b.mesh.position.x, b.mesh.position.z, WALK_STOP);
 }
@@ -906,7 +1221,7 @@ function updateDwell(dt) {
     dwell.t += dt;
     if (dwell.t >= DWELL) {
       if (key === 'find') goToNextBox();
-      else if (key === 'zone') { const zt = zoneTarget(zonePoint()); walkTo(zt.x, zt.z, 3.0); }
+      else if (key === 'zone') { const zt = zoneTarget(zonePoint()); walkTo(zt.x, zt.z, 3.0, false, true); }
       else walkTo(key.mesh.position.x, key.mesh.position.z, WALK_STOP);
       dwell = { key: null, t: 0 };
     }
@@ -1034,7 +1349,8 @@ function frame(t) {
   const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
   let sides = null;
 
-  if (playing && !paused) {
+  if (calibrating && !paused) calibUpdate(dt);
+  else if (playing && !paused) {
     if (mode === 'cam' && performance.now() - input.lastSeen > 400 && !held) input.active = false;   // no hands: no pointer
 
     walk(dt);
@@ -1045,7 +1361,7 @@ function frame(t) {
       const h = input.active ? findHover() : null;
       if (h !== hover) { if (hover) setGlow(hover, false); hover = h; if (hover) setGlow(hover, true); }
     }
-    if (mode === 'cam') sides = handsGrip(dt);
+    if (mode === 'cam') { sides = handsGrip(dt); turnGesture(dt); }
     else if (held && !input.down) drop();
     if (held) carry();
     updateDwell(dt);
@@ -1059,6 +1375,7 @@ function frame(t) {
   }
   updateFinder();
   drawGuides(sides);
+  $('rotPad').style.display = mode === 'mouse' && held && playing && !paused ? 'flex' : 'none';
   updateHandModels();
   renderer.render(scene, camera);
 }
@@ -1089,31 +1406,66 @@ function updateFinder() {
   if (Math.abs(dx) < 0.3) dx = v.z > 0 ? 1 : dx || 1;                   // right behind you: point to the side
   dx = Math.sign(dx);
   const W = window.innerWidth, H = window.innerHeight, m = W * TURN_EDGE + 70;
-  finderAt = { x: W / 2 + dx * (W / 2 - m), y: H * 0.5 + dy };
+  finderAt = { x: W / 2 + dx * (W / 2 - m), y: H * 0.42 + dy };   // a little above the middle, clear of the rules panel
   el.style.display = 'block';
   el.style.left = finderAt.x + 'px'; el.style.top = finderAt.y + 'px';
   el.firstElementChild.style.transform = dx < 0 ? 'scaleX(-1)' : '';
 }
 
-function bestKey() { return 'best.' + level.id + '.' + mode; }
+// ================= RESULTS (saved on this laptop) =================
+function playerName() { return ($('name').value || '').trim() || 'Guest'; }
+function starsFor(n) { return n === 0 ? 3 : n <= 2 ? 2 : 1; }
+function starsHtml(k) { return '★'.repeat(k) + '<span>' + '★'.repeat(3 - k) + '</span>'; }
+function loadRuns() { const r = loadSaved('runs', []); return Array.isArray(r) ? r : []; }
+function saveRun(run) { const runs = loadRuns(); runs.unshift(run); save('runs', runs.slice(0, 500)); }
+function mistakeList(m) {
+  return Object.keys(m).filter(k => m[k] > 0 && RULES[k]).map(k => RULES[k].icon + ' ' + RULES[k].text + (m[k] > 1 ? ' ×' + m[k] : ''));
+}
+function showResults() {
+  const runs = loadRuns(), who = ($('name').value || '').trim();
+  const mine = who ? runs.filter(r => r.name.toLowerCase() === who.toLowerCase()) : runs;
+  $('resWho').textContent = who ? (mine.length ? 'Results for ' + who + ' (newest first)' : 'No results for ' + who + ' yet')
+                                : (runs.length ? 'Everyone on this laptop (newest first). Type your name in the menu to see just yours.' : 'No results yet — finish a plan to see it here.');
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  let html = '<tr><th>When</th>' + (who ? '' : '<th>Name</th>') + '<th>Plan</th><th>Stars</th><th>Time</th><th>Mistakes</th></tr>';
+  for (const r of mine.slice(0, 100)) {
+    const d = new Date(r.at);
+    html += '<tr><td>' + d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</td>' +
+      (who ? '' : '<td>' + esc(r.name) + '</td>') + '<td>' + esc(r.plan) + (r.mode === 'mouse' ? ' 🖱' : '') + '</td>' +
+      '<td class="stars" style="font-size:16px;letter-spacing:1px;margin:0">' + starsHtml(r.stars) + '</td><td>' + r.secs.toFixed(1) + ' s</td>' +
+      '<td class="why">' + (r.total ? r.total + ': ' + esc(mistakeList(r.mistakes).join(' · ')) : '✔ none') + '</td></tr>';
+  }
+  $('resTable').innerHTML = html;
+  $('results').classList.remove('hidden');
+}
 
 function win() {
   playing = false; timing = false;
-  const secs = (performance.now() - startTime) / 1000;
+  const secs = (performance.now() - startTime) / 1000, total = mistakeCount(), stars = starsFor(total);
   $('winTime').textContent = secs.toFixed(1) + ' s';
+  $('stars').innerHTML = starsHtml(stars);
   const wb = $('winBest');
   wb.classList.remove('new');
+  // what went wrong, and how to do it right next time
+  const wm = $('winMistakes');
+  wm.innerHTML = total === 0 ? '<div>✔ <b>No mistakes</b> — every box handled the right way!</div>'
+    : '<div><b>' + total + (total === 1 ? ' mistake' : ' mistakes') + '</b> to work on:</div>' +
+      Object.keys(mistakes).filter(k => mistakes[k] > 0 && RULES[k]).map(k =>
+        '<div>' + RULES[k].icon + ' ' + RULES[k].text + (mistakes[k] > 1 ? ' <b>×' + mistakes[k] + '</b>' : '') + '</div><div class="tip">' + RULES[k].tip + '</div>').join('');
   if (level === TUTORIAL) {
     $('winTitle').textContent = '🎉 Tutorial done!';
     wb.textContent = 'Now try a real plan.';
   } else {
-    $('winTitle').textContent = '🎉 Built it!';
-    const best = loadSaved(bestKey(), null);
-    if (best === null || secs < best) {
-      save(bestKey(), secs);
-      wb.textContent = best === null ? 'First time built — that’s your best time to beat' : '🏆 New best! (was ' + best.toFixed(1) + ' s)';
-      if (best !== null) wb.classList.add('new');
-    } else wb.textContent = 'Best: ' + best.toFixed(1) + ' s';
+    $('winTitle').textContent = stars === 3 ? '🎉 Perfect!' : '🎉 Built it!';
+    const name = playerName();
+    // personal best: the fastest time for this plan with no mistakes
+    const prev = loadRuns().filter(r => r.name.toLowerCase() === name.toLowerCase() && r.planId === level.id && r.mode === mode && r.total === 0);
+    const best = prev.length ? Math.min(...prev.map(r => r.secs)) : null;
+    if (total > 0) wb.textContent = best !== null ? 'Your best with no mistakes: ' + best.toFixed(1) + ' s' : 'Build it with no mistakes to set a best time';
+    else if (best === null) wb.textContent = 'First perfect build — that’s your time to beat';
+    else if (secs < best) { wb.textContent = '🏆 New best! (was ' + best.toFixed(1) + ' s)'; wb.classList.add('new'); }
+    else wb.textContent = 'Your best: ' + best.toFixed(1) + ' s';
+    saveRun({ name, planId: level.id, plan: level.name, mode, secs, mistakes: Object.assign({}, mistakes), total, stars, at: Date.now() });
   }
   const i = LEVELS.indexOf(level), next = level === TUTORIAL ? LEVELS[0] : LEVELS[i + 1];
   $('next').classList.toggle('hidden', !next);
@@ -1138,6 +1490,44 @@ function resume() {
   $('paused').classList.add('hidden');
 }
 
+// ================= GET READY: MEASURE YOUR REACH =================
+// Standing further from the camera makes your hands look smaller and move less in the picture, so the game measures
+// how big your hands look and where you hold them, and sets how far you need to move to reach the edges of the screen.
+function startCalibration() {
+  calibrating = true; calibT = 0; calibSamples = [];
+  if (held) drop();
+  $('calib').classList.remove('hidden');
+  $('calibBar').style.width = '0';
+}
+function calibUpdate(dt) {
+  const two = performance.now() - trackedAt < 300 && tracked.length === 2;
+  let ok = false, msg = 'Can\'t see both hands yet — show both open hands to the camera';
+  if (two) {
+    const L = tracked[0], R = tracked[1], mx = (L.x + R.x) / 2, my = (L.y + R.y) / 2;
+    const recent = calibSamples.slice(-15);
+    const ax = recent.length ? recent.reduce((a, q) => a + q.mx, 0) / recent.length : mx;
+    const ay = recent.length ? recent.reduce((a, q) => a + q.my, 0) / recent.length : my;
+    if (Math.abs(L.y - R.y) > 0.2) msg = 'Hold both hands at the same height';
+    else if (Math.hypot(mx - ax, my - ay) > 0.06) msg = 'Hold still…';
+    else { ok = true; msg = 'Hold still…'; calibSamples.push({ mx, my, palm: (L.palm + R.palm) / 2 }); }
+  }
+  if (ok) calibT += dt;
+  else { calibT = Math.max(0, calibT - dt * 2); if (!calibT) calibSamples = []; }
+  $('calibBar').style.width = Math.min(100, calibT / CALIB_TIME * 100) + '%';
+  $('calibMsg').textContent = msg;
+  if (calibT >= CALIB_TIME && calibSamples.length >= 5) {
+    const n = calibSamples.length, avg = k => calibSamples.reduce((a, q) => a + q[k], 0) / n;
+    const palm = avg('palm');
+    cal.cx = avg('mx'); cal.cy = avg('my');
+    cal.rx = clamp(REACH_X * palm / camAspect, 0.16, 0.8);
+    cal.ry = clamp(REACH_Y * palm, 0.16, 0.8);
+    calibrating = false;
+    $('calib').classList.add('hidden');
+    note = '✔ Ready! Your hands now reach the whole screen'; noteUntil = performance.now() + 2500;
+    beep(880, 0.08); setTimeout(() => beep(1175, 0.12), 90);
+  }
+}
+
 // ================= HAND TRACKING (camera) =================
 const LINKS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 let hands = null, camAspect = 4 / 3;
@@ -1151,7 +1541,7 @@ function onHand(res) {
     const palm = Math.max(0.0001, dist(0, 9));
     return { lm, palm,
       x: 1 - lm[9].x, y: lm[9].y,                          // where it is in the (mirrored) camera picture
-      u: (1 - lm[9].x - 0.5) / REACH + 0.5, v: (lm[9].y - 0.5) / REACH + 0.5 };   // where that is on screen
+      u: (1 - lm[9].x - cal.cx) / cal.rx + 0.5, v: (lm[9].y - cal.cy) / cal.ry + 0.55 };   // where that is on screen (hands at rest = middle)
   }).sort((a, b) => a.u - b.u);
   trackedAt = now;
 
@@ -1257,7 +1647,8 @@ async function startCamera() {
   msg.textContent = 'Starting the camera…';
   let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' }, audio: false });
+    // a sharper picture helps the tracker find hands further away (when standing back from the laptop)
+    stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false });
   } catch (e) {
     msg.textContent = 'Could not use the camera. Allow camera access, or play with mouse / touch.';
     return false;
@@ -1319,6 +1710,13 @@ function setupPointer() {
     if (b && !tooFar(b)) pickUp(b);                                    // in reach: lift it
     else if (b) walkTo(b.mesh.position.x, b.mesh.position.z, WALK_STOP); // too far: walk over to it
   });
+  // mouse wheel while carrying = spin the box
+  c.addEventListener('wheel', e => {
+    if (!held || !playing || paused) return;
+    e.preventDefault();
+    wheelAcc += e.deltaY;
+    if (Math.abs(wheelAcc) > 60) { turnHeld(wheelAcc > 0 ? 'spinCW' : 'spinCCW'); wheelAcc = 0; }
+  }, { passive: false });
   const up = e => { if (mode !== 'mouse') return; input.down = false; if (e.pointerType !== 'mouse') input.active = false; };
   c.addEventListener('pointerup', up);
   c.addEventListener('pointercancel', up);
@@ -1336,7 +1734,12 @@ function setupPointer() {
     const k = e.key.toLowerCase();
     if (k === 'p' || k === 'escape') { if (paused) resume(); else pause(); }
     if (k === 'm') toggleMute();
+    if (k === 'c' && mode === 'cam' && playing && !paused) startCalibration();
+    const turn = { q: 'spinCCW', e: 'spinCW', z: 'tipCCW', x: 'tipCW' }[k];
+    if (turn && playing && !paused) turnHeld(turn);
   });
+  // on-screen turn buttons (touch screens: hold the box with one finger, tap with another)
+  document.querySelectorAll('#rotPad button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); turnHeld(b.dataset.r); }));
   // on-screen walk buttons
   document.querySelectorAll('#pad button').forEach(b => {
     const set = on => e => { e.preventDefault(); keys[b.dataset.k] = on; b.classList.toggle('on', on); };
@@ -1360,12 +1763,25 @@ async function begin(useCam) {
   input.active = false; input.down = false;
   $('handView').style.display = useCam ? 'block' : 'none';
   $('pad').style.display = useCam ? 'none' : 'grid';
+  $('recal').style.display = useCam ? '' : 'none';
+  document.body.classList.toggle('mouse', !useCam);
+  save('name', ($('name').value || '').trim());
   $('menu').classList.add('hidden');
   newGame();
+  if (useCam && (!calDone || $('name').value.trim() !== calFor)) { startCalibration(); calDone = true; calFor = $('name').value.trim(); }
+}
+let calDone = false, calFor = '';   // measure once per camera start and per person
+
+// the rules for this plan, in the corner
+function showRules() {
+  const list = (level.rules || []).concat(['order']);
+  $('rules').innerHTML = '<b>RULES</b>' + list.map(r => '<div>' + RULES[r].icon + ' ' + RULES[r].text + '</div>').join('');
+  $('rules').style.display = 'block';
 }
 
 function toMenu() {
-  playing = false; paused = false; held = null;
+  playing = false; paused = false; held = null; calibrating = false; calDone = false;
+  $('calib').classList.add('hidden'); $('rules').style.display = 'none';
   stopCamera();
   $('win').classList.add('hidden'); $('paused').classList.add('hidden');
   $('menu').classList.remove('hidden');
@@ -1381,16 +1797,19 @@ function showLevels() {
     const b = document.createElement('button');
     b.className = 'level' + (l === level ? ' on' : '');
     const n = l.layers.reduce((a, layer) => a + (Array.isArray(layer[0]) ? layer : [layer]).flat().filter(x => x !== '.').length, 0);
-    b.innerHTML = l.name + '<small>' + l.tag + ' · ' + n + ' boxes' + (l.extra ? ' + ' + l.extra + ' spare' : '') + '</small>';
+    b.innerHTML = l.name + '<small>' + l.tag + ' · ' + n + ' boxes' + (l.extra ? ' + ' + l.extra + ' spare' : '') + '</small>' +
+      '<small>' + (l.rules || []).map(r => RULES[r].icon).join(' ') + '</small>';
     b.addEventListener('click', () => { level = l; save('level', l.id); showLevels(); });
     box.appendChild(b);
   }
-  const cam = loadSaved('best.' + level.id + '.cam', null), mouse = loadSaved('best.' + level.id + '.mouse', null);
-  const parts = [];
-  if (cam !== null) parts.push('🎥 ' + cam.toFixed(1) + ' s');
-  if (mouse !== null) parts.push('🖱 ' + mouse.toFixed(1) + ' s');
-  $('best').textContent = level === TUTORIAL ? 'Tutorial chosen — now start with the camera or the mouse 👇'
-    : parts.length ? '🏆 Best for ' + level.name + ': ' + parts.join(' · ') : '';
+  const who = ($('name').value || '').trim();
+  const mine = loadRuns().filter(r => r.planId === level.id && (!who || r.name.toLowerCase() === who.toLowerCase()));
+  const top = mine.length ? Math.max(...mine.map(r => r.stars)) : 0;
+  const perfect = mine.filter(r => r.total === 0);
+  $('best').innerHTML = level === TUTORIAL ? 'Tutorial chosen — now start with the camera or the mouse 👇'
+    : mine.length ? (who ? 'Your' : 'Best') + ' result for ' + level.name + ': <span class="stars" style="font-size:16px;letter-spacing:1px">' + starsHtml(top) + '</span>' +
+      (perfect.length ? ' · fastest perfect build ' + Math.min(...perfect.map(r => r.secs)).toFixed(1) + ' s' : '')
+    : '';
   $('tutorial').classList.toggle('on', level === TUTORIAL);
 }
 
@@ -1399,6 +1818,14 @@ function toggleMute() {
   $('mute').textContent = muted ? '🔇' : '🔊';
 }
 
+$('name').value = loadSaved('name', '');
+$('name').addEventListener('input', showLevels);
+$('openResults').addEventListener('click', showResults);
+$('resClose').addEventListener('click', () => $('results').classList.add('hidden'));
+$('resClear').addEventListener('click', () => {
+  if (confirm('Delete all results saved on this laptop? This can\'t be undone.')) { save('runs', []); showResults(); showLevels(); }
+});
+$('recal').addEventListener('click', () => { if (mode === 'cam' && playing && !paused) startCalibration(); });
 $('startCam').addEventListener('click', () => begin(true));
 $('startMouse').addEventListener('click', () => begin(false));
 $('tutorial').addEventListener('click', () => { level = TUTORIAL; showLevels(); });
