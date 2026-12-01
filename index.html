@@ -134,7 +134,7 @@
   </div>
 </div>
 
-<div class="edge l" id="eL">◀<small>TURN</small></div><div class="edge r" id="eR">▶<small>TURN</small></div>
+<div class="edge l" id="eL">◀<small>TURNING</small></div><div class="edge r" id="eR">▶<small>TURNING</small></div>
 <div id="pad">
   <span></span><button data-k="fwd">▲</button><span></span>
   <button data-k="left">◀</button><button data-k="back">▼</button><button data-k="right">▶</button>
@@ -148,7 +148,7 @@
 <div id="calib" class="hidden"><div class="card">
   <h1>📏 Get ready</h1>
   <p>Stand where you'll play, about <b>one big step back (1–1.5 m)</b>, so the camera sees you from the waist up. If you can, raise the laptop to chest height.</p>
-  <p>Now hold <b>both open hands up in front of your chest</b> and keep still.</p>
+  <p>Look straight at the screen, hold <b>both open hands up in front of your chest</b> and keep still. This is your "standing still" position.</p>
   <div class="bar"><i id="calibBar"></i></div>
   <p id="calibMsg">Can't see both hands yet</p>
 </div></div>
@@ -163,14 +163,13 @@
     <h1>📦 3D Box Stacking</h1>
     <p>Practise handling boxes the right way: pick them up, turn them the right way round and stack them in the yellow <b>build zone</b> exactly like the see-through plan shows, following the rules for each plan.</p>
     <div class="how">
-      <div>🧍 <b>Stand one big step back (1–1.5 m)</b>, laptop at chest height if you can. The game measures your reach when you start.</div>
-      <div>✋📦🤚 <b>Hands on both sides of a box, then squeeze in</b> = lift it (outlines show where)</div>
-      <div>📦 <b>Move your hands</b> = carry it · the box goes where you point</div>
-      <div>🔄 <b>Tilt your hands like a steering wheel</b> = tip the box over · <b>push one hand forward</b> = spin it</div>
-      <div>👐 <b>Move your hands apart</b> = put it down</div>
-      <div>🚶 <b>Point at a far box, or carry a box over the build zone, and hold still</b> = walk there</div>
-      <div>↩️ <b>Hands at the left / right edge</b> = turn · <b>hands on the yellow arrow</b> = go to the next box</div>
-      <div style="opacity:.75">Mouse: hold on a box to carry it · Q / E or mouse wheel = spin it · Z / X = tip it · click a far box or the yellow arrow to walk to it · W A S D or arrows = walk / turn · P = pause · M = sound</div>
+      <div>🧍 <b>Stand one big step back</b>, or sit. The camera needs to see your face and both hands.</div>
+      <div>🚶 <b>Walk on the spot</b> = walk forward (sitting: <b>lean in</b>) · <b>step / lean back</b> = walk back</div>
+      <div>↩️ <b>Turn your head</b> left or right = turn</div>
+      <div>✋📦🤚 <b>Hands on both sides of a box, squeeze in</b> = pick it up</div>
+      <div>🔄 <b>Twist the box with your hands</b>: tilt them like a steering wheel to tip it, push one hand forward to spin it</div>
+      <div>👐 <b>Move your hands apart</b> = put it down · then drop your hands before picking up the next one</div>
+      <div style="opacity:.75">Mouse: hold on a box to carry it · Q / E or mouse wheel = spin it · Z / X = tip it · click a far box or the yellow arrow to walk to it · W A S D or arrows = walk / turn · P = pause</div>
     </div>
     <input id="name" maxlength="40" autocomplete="off" placeholder="Your name (your results are saved under it)">
     <button class="tut" id="tutorial">👋 New here? Try the tutorial first</button>
@@ -228,18 +227,28 @@ const HAND_SIZE = 0.22;          // how big the 3D hands are drawn
 const FREE_DEPTH = 2.2;          // how far in front of you your empty hands float
 // lifting with both hands
 const GRIP_APART = 6;            // hands closer together than this (in palm lengths), one each side of the box = holding it
-const RELEASE_APART = 1.8;       // move your hands this many palm lengths further apart than when you lifted = put it down
+const RELEASE_APART = 1.2;       // move your hands this many palm lengths further apart than when you lifted = put it down
 const SQUEEZE = 0.8;             // bring your hands in by this many palm lengths on the box's sides = you're gripping it
 const GRIP_TIME = 0.2;           // seconds your hands must stay on the box before it lifts (stops accidental grabs)
-const LOST_DROP = 1.5;           // seconds the camera can lose both hands before a carried box is put down
+const LOST_DROP = 0.8;           // seconds the camera can lose both hands before a carried box is put down
 const SIDE_REACH = 0.25;         // how far out from the box's sides (part of the screen width) your hands still count
-// walking and turning
-const DWELL = 0.7;               // seconds you hold still pointing at something to walk / turn there
-const TURN_EDGE = 0.1;           // hands this close to the left / right screen edge = turning
+const REGRAB_WAIT = 0.7;         // after putting a box down, seconds before you can lift anything again
+const REGRAB_AWAY = 0.35;        // ...and your hands must be off the box's sides for this long first
+// walking and turning with your body (the camera watches your head), standing or sitting
+const TURN_DEAD = 0.12;          // turn your head this much (0 = facing the screen) before you start turning
+const TURN_FULL = 0.35;          // head turned this much = turning at full speed
+const BOB_START = 0.035;         // walking on the spot: how much your head must bob up and down (part of your face size)
+const BOB_FULL = 0.09;           // ...bobbing this much = walking at full speed
+const BOB_KEEP = 0.4;            // seconds you keep walking after you stop stepping
+const LEAN_IN = 1.12;            // face this much bigger than at the start (leaned / stepped in) = walk forward
+const LEAN_IN_FULL = 1.3;        // = walk forward at full speed
+const LEAN_BACK = 0.9;           // face this much smaller (leaned / stepped back) = walk backwards
+const LEAN_BACK_FULL = 0.78;     // = walk backwards at full speed
+const DWELL = 0.7;               // mouse / touch only: unused with the camera
 // turning the box you carry
-const ROT_TILT = 0.6;            // tilt your hands this much (radians, 0.6 = about 35°) like a steering wheel = tip the box over
-const ROT_SPIN = 1.22;           // one hand looks this many times bigger than the other (pushed towards the camera) = spin the box
-const ROT_HOLD = 0.25;           // seconds to hold a tilt / push before the box turns
+const ROT_TILT = 0.5;            // tilt your hands this much (radians, 0.6 = about 35°) like a steering wheel = tip the box over
+const ROT_SPIN = 1.18;           // one hand looks this many times bigger than the other (pushed towards the camera) = spin the box
+const ROT_HOLD = 0.05;           // seconds to hold a tilt / push before the box clicks round a quarter turn
 // measuring your reach when you start ("get ready")
 const CALIB_TIME = 1.5;          // seconds to hold both hands still in front of your chest
 const REACH_X = 5.2, REACH_Y = 3.6;   // how many palm lengths of hand movement cover the screen across / up and down
@@ -248,6 +257,11 @@ const GRAVITY = 18;              // how fast a dropped box falls
 const WALK_SPEED = 3.2;          // how fast you walk
 const TURN_SPEED = 1.6;          // how fast you turn
 const SNAP = 0.7;                // how close a dropped box must be to a spot in the plan to click into it
+const FD_VER = '0.4.1646425229';   // MediaPipe Face Detection (finds your head, for walking and turning)
+const FACE_URLS = [
+  'https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@' + FD_VER + '/',
+  'https://unpkg.com/@mediapipe/face_detection@' + FD_VER + '/'
+];
 // ===== EXAMPLE box types and rules: replace these with your company's real ones =====
 // BOX TYPES. key = the letter used for this type in the plans below. kg is printed on the box.
 const TYPES = [
@@ -379,6 +393,10 @@ let rearm = null, rearmOff = 0;  // the box just put down: hands must leave it b
 let apartHist = [];              // how far apart the hands were over the last second (to see them squeeze in)
 let lastMagnet = null, lastMagnetT = 0;   // the plan spot the box was on just before you let go
 let gripApart = 0, gripSpan = 0.2;   // how far apart the hands were when they lifted the box (palm lengths / screen)
+let grabBlock = null;            // after putting a box down: { until, away } — no lifting till your hands have left it
+let faceModel = null;            // the head finder
+// your head: where it is now (x, y, w = face size, yaw = how far it's turned) and where it was at the start (x0, w0, yaw0)
+const head = { x: 0.5, y: 0.4, w: 0.15, yaw: 0, seen: 0, x0: null, y0: 0, w0: 0.15, yaw0: 0, hist: [], walkUntil: 0, turn: 0, go: 0, how: '' };
 let camStream = null;            // the running camera, so it can be switched off in the menu
 // your reach, measured when you start: where your hands rest (cx, cy) and how far they move to cover the screen (rx, ry)
 const cal = { cx: 0.5, cy: 0.5, rx: 0.6, ry: 0.6 };
@@ -896,6 +914,7 @@ function drop() {
   if (!held) return;
   const b = held; held = null; b.held = false; b.vy = 0;
   rearm = mode === 'cam' ? b : null;       // hands must leave this box before it can be lifted again
+  if (mode === 'cam') grabBlock = { until: performance.now() + REGRAB_WAIT * 1000, away: 0 };   // and no other box gets grabbed by mistake
   b.justDropped = true;
   const p = b.mesh.position;
   b.q = heldWorldQOf(b); b.mesh.quaternion.copy(b.q);      // it sits square, the way round you were holding it
@@ -991,7 +1010,8 @@ function carry() {
   else {
     tq = yawQ(player.yaw);
     if (mode === 'cam' && tracked.length === 2 && rotArmed) {
-      const lean = clamp(input.roll / ROT_TILT, -1, 1) * 0.35, twist = clamp(Math.log(tracked[1].palm / tracked[0].palm) / Math.log(ROT_SPIN), -1, 1) * 0.35;
+      // the box follows your hands: tilt / push most of the way to a quarter turn, then it clicks round the rest
+      const lean = clamp(input.roll / ROT_TILT, -1, 1) * 1.25, twist = clamp(Math.log(tracked[1].palm / tracked[0].palm) / Math.log(ROT_SPIN), -1, 1) * 1.25;
       tq.multiply(new THREE.Quaternion().setFromAxisAngle(AXIS_Z, lean)).multiply(new THREE.Quaternion().setFromAxisAngle(AXIS_Y, twist));
     }
     tq.multiply(held.rq);
@@ -1068,19 +1088,25 @@ function updateHint() {
     else if (advice && !dwell.key) t = advice;
     else if (magnet || slotNear(held, SNAP)) t = cam ? 'Move your hands apart to put it down ✔' : 'Let go to put it down ✔';
     else if (dwell.key === 'zone' || dwell.key === 'find') t = 'Hold still — walking to the build zone…';
+    else if (cam && faceModel && head.how) t = head.how === 'walking' ? '🚶 Walking with the box…' : '🚶 ' + head.how[0].toUpperCase() + head.how.slice(1) + '…';
+    else if (cam && faceModel && finderAt) t = 'Its spot is that way — turn your head towards the yellow arrow, then walk on the spot';
     else if (finderAt) t = 'Hold the box on the yellow arrow to go to its spot';
     else if (!slots.some(s => !s.filled && s.kind === held.kind)) t = 'No spot needs a ' + letter + ' box any more — it’s a spare, put it down outside the zone';
     else if (!slots.some(s => s.open && s.kind === held.kind)) t = 'No free spot for a ' + letter + ' box yet — build the layer underneath first';
-    else t = 'Point it at a glowing ' + letter + ' spot · hold it over the build zone to walk there';
+    else t = cam && faceModel ? 'Walk to the build zone (walk on the spot or lean in) and hold it over a glowing ' + letter + ' spot'
+                              : 'Point it at a glowing ' + letter + ' spot · hold it over the build zone to walk there';
   }
   else if (autoGo) t = autoGo.turnOnly ? 'Turning…' : 'Walking…';
+  else if (cam && faceModel && head.x0 === null) t = 'Look at the screen so the camera can see your face';
+  else if (cam && grabBlock) t = '✔ Put down — drop your hands, then reach for the next box';
+  else if (cam && faceModel && head.how) t = '🚶 ' + head.how[0].toUpperCase() + head.how.slice(1) + '…';
   else if (cam && !twoHands) t = 'Show both hands to the camera 🙌';
   else if (finderAt && dwell.key === 'find') t = 'Hold still — going to the next box…';
-  else if (hover && tooFar(hover)) t = cam ? 'Keep pointing at it — you’ll walk over 🚶' : 'Click it to walk over 🚶';
+  else if (hover && tooFar(hover)) t = cam ? (faceModel ? 'Too far to reach — walk on the spot (or lean in) to get closer 🚶' : 'Keep pointing at it — you’ll walk over 🚶') : 'Click it to walk over 🚶';
   else if (hover && hover.warn.visible) t = cam ? 'Red outline = wrong way round: lift it, turn it, put it back ✋📦🤚' : 'Red outline = wrong way round: lift it, turn it, put it back';
   else if (hover) t = cam ? 'Hands on both sides of the box, then squeeze in to lift it ✋📦🤚' : 'Hold the button down to lift it';
-  else if (finderAt) t = cam ? 'Hold your hands on the yellow arrow to go to the next box' : 'Click the yellow arrow to go to the next box';
-  else t = cam ? 'Point at a box · hands at the left / right edge = turn' : 'Click a box · A / D or ◀ ▶ = turn';
+  else if (finderAt) t = cam ? (faceModel ? 'The next box is that way — turn your head towards the yellow arrow' : 'Hold your hands on the yellow arrow to go to the next box') : 'Click the yellow arrow to go to the next box';
+  else t = cam ? (faceModel ? 'Walk on the spot = walk · turn your head = turn · reach for a box with both hands' : 'Point at a box · hands at the left / right edge = turn') : 'Click a box · A / D or ◀ ▶ = turn';
   if ($('hint').textContent !== t) $('hint').textContent = t;
 }
 
@@ -1114,14 +1140,18 @@ function tutorialUpdate() {
 function tutorialHint(cam, twoHands) {
   let s;
   if (tut.step === 0) s = 'Show both hands to the camera 🙌';
-  else if (tut.step === 1) s = !tut.sawLeft ? (cam ? 'Move your hands to the LEFT edge to turn left' : 'Press A (or ◀) to turn left')
-                            : !tut.sawRight ? (cam ? 'Now the RIGHT edge to turn right' : 'Now press D (or ▶) to turn right')
-                            : (cam ? 'Good! Bring your hands back to the middle' : 'Good! Now let go of the key');
-  else if (tut.step === 2) s = finderAt ? (cam ? 'Hold your hands on the yellow arrow to go back to the box' : 'Click the yellow arrow to go back to the box')
+  else if (tut.step === 1) s = !tut.sawLeft ? (cam ? (faceModel ? 'Turn your head to the LEFT to turn left' : 'Move your hands to the LEFT edge to turn left') : 'Press A (or ◀) to turn left')
+                            : !tut.sawRight ? (cam ? (faceModel ? 'Now turn your head to the RIGHT' : 'Now the RIGHT edge to turn right') : 'Now press D (or ▶) to turn right')
+                            : (cam ? (faceModel ? 'Good! Look straight at the screen again' : 'Good! Bring your hands back to the middle') : 'Good! Now let go of the key');
+  else if (tut.step === 2) s = finderAt ? (cam ? (faceModel ? 'The box is that way — turn your head towards the yellow arrow' : 'Hold your hands on the yellow arrow to go back to the box') : 'Click the yellow arrow to go back to the box')
+                            : cam && grabBlock ? 'Drop your hands for a moment, then reach for the box again'
+                            : cam && hover && tooFar(hover) ? 'Walk on the spot (or lean in) to get closer to the box 🚶' 
                             : cam ? (twoHands ? 'Hands on the outlines either side of the box, then squeeze in ✋📦🤚' : 'Show both hands to the camera 🙌')
                             : 'Point at the box and hold the button down to lift it';
   else if (tut.step === 3 || tut.step === 4) s = turnAdvice(cam) || 'Good — it\'s the right way round';
-  else if (tut.step === 5) s = dwell.key ? 'Hold still — walking…' : finderAt ? 'Hold the box on the yellow arrow to go to its spot'
+  else if (tut.step === 5) s = cam && faceModel ? (finderAt ? 'Turn your head towards the yellow arrow, then walk on the spot (or lean in) to the BUILD ZONE'
+                                                            : 'Walk on the spot (or lean in) to carry it to the yellow BUILD ZONE, then hold it over the glowing spot')
+                            : dwell.key ? 'Hold still — walking…' : finderAt ? 'Hold the box on the yellow arrow to go to its spot'
                             : 'Point the box at the yellow BUILD ZONE and hold still to walk there';
   else s = (cam ? 'Move your hands apart' : 'Let go') + ' to put it down ✔';
   return 'Tutorial ' + (tut.step + 1) + '/7 · ' + s;
@@ -1204,6 +1234,7 @@ function zoneTarget(pt) {
 // (walk there), or the yellow arrow (turn to the boxes). Held still for DWELL seconds, it happens.
 function updateDwell(dt) {
   let key = null;
+  if (mode === 'cam' && faceModel) { dwell = { key: null, t: 0 }; $('dwell').style.display = 'none'; return; }   // you walk with your body instead
   if (input.active && !autoGo && manualTurn === 0) {
     const px = input.u * window.innerWidth, py = input.v * window.innerHeight;
     if (finderAt && Math.hypot(px - finderAt.x, py - finderAt.y) < 80) key = 'find';
@@ -1238,17 +1269,19 @@ function updateDwell(dt) {
 
 function walk(dt) {
   let turn = 0, go = 0;
-  if (mode === 'cam') {
-    // hands at the left / right edge of the screen = turn
+  if (mode === 'cam' && faceModel) {
+    ({ turn, go } = bodyMove());            // your body: turn your head, walk on the spot, lean / step in or back
+  } else if (mode === 'cam') {
+    // backup when the head finder couldn't load: hands at the left / right edge of the screen = turn
     if (input.active && performance.now() - trackedAt < 300) {
-      if (input.u < TURN_EDGE) turn = -(0.45 + 0.55 * clamp((TURN_EDGE - input.u) / TURN_EDGE, 0, 1));
-      else if (input.u > 1 - TURN_EDGE) turn = 0.45 + 0.55 * clamp((input.u - (1 - TURN_EDGE)) / TURN_EDGE, 0, 1);
+      if (input.u < 0.1) turn = -(0.45 + 0.55 * clamp((0.1 - input.u) / 0.1, 0, 1));
+      else if (input.u > 0.9) turn = 0.45 + 0.55 * clamp((input.u - 0.9) / 0.1, 0, 1);
     }
   } else {
     turn = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
     go = (keys.fwd ? 1 : 0) - (keys.back ? 1 : 0);
   }
-  manualTurn = turn;
+  manualTurn = turn; head.turn = turn; head.go = go;
   if (turn || go) autoGo = null;            // you took over
 
   if (autoGo) {                             // walking by itself: face the standing spot, walk there, then face the place
@@ -1285,8 +1318,8 @@ function walk(dt) {
   player.x = clamp(player.x, WALK.minX, WALK.maxX); player.z = clamp(player.z, WALK.minZ, WALK.maxZ);
   placeCamera();
   // light up the turn zones
-  const show = mode === 'cam' && playing && !paused ? 'flex' : 'none';
-  $('eL').style.display = $('eR').style.display = show;
+  $('eL').style.display = mode === 'cam' && playing && !paused && (turn < 0 || !faceModel) ? 'flex' : 'none';
+  $('eR').style.display = mode === 'cam' && playing && !paused && (turn > 0 || !faceModel) ? 'flex' : 'none';
   $('eL').classList.toggle('on', turn < 0); $('eR').classList.toggle('on', turn > 0);
 }
 
@@ -1296,18 +1329,25 @@ function handsGrip(dt) {
   const two = now - trackedAt < 300 && tracked.length === 2;
   if (held) {
     // put down: both hands seen and clearly moved apart. Losing one hand (they often overlap) doesn't drop it.
+    if (two) gripApart = Math.min(gripApart, handsApart());   // how close together your hands are while holding it
     if (two && handsApart() > gripApart + RELEASE_APART) drop();
     else if (now - input.lastSeen > LOST_DROP * 1000) drop();
     return;
   }
   const sides = hover && !tooFar(hover) ? handsOnSides(hover) : { ok: false, l: false, r: false };
+  // just put a box down: nothing can be lifted until a moment has passed AND your hands have left the boxes
+  if (grabBlock) {
+    grabBlock.away = !two || (!sides.l && !sides.r) ? grabBlock.away + dt : 0;
+    if (now > grabBlock.until && grabBlock.away > REGRAB_AWAY) { grabBlock = null; rearm = null; rearmOff = 0; }
+    gripT = 0; apartHist = [];
+    return sides;
+  }
   // squeezing: how much the hands have closed in since they arrived on the box's sides
   // squeezing: the hands closed in by SQUEEZE palm lengths some time in the last second
   if (two) apartHist.push([now, handsApart()]);
   while (apartHist.length && now - apartHist[0][0] > 1000) apartHist.shift();
   const widest = apartHist.reduce((m, a) => Math.max(m, a[1]), 0);
-  const squeezed = two && (widest - handsApart() >= SQUEEZE || handsApart() < 1.6);
-  if (rearm && hover !== rearm) { rearm = null; rearmOff = 0; }   // reaching for a different box: fine
+  const squeezed = two && widest - handsApart() >= SQUEEZE;      // a real squeeze in, not hands that just happen to be close
   if (rearm) {                              // the box you just put down: hands must leave it for a moment first
     rearmOff = !sides.l && !sides.r ? rearmOff + dt : 0;
     if (rearmOff > 0.25) { rearm = null; rearmOff = 0; }
@@ -1322,7 +1362,7 @@ function handsGrip(dt) {
 function drawGuides(sides) {
   const W = window.innerWidth, H = window.innerHeight;
   const cam = mode === 'cam' && playing && !paused;
-  const showGuide = cam && !held && hover && !tooFar(hover) && !rearm;
+  const showGuide = cam && !held && hover && !tooFar(hover) && !rearm && !grabBlock;
   ['gL', 'gR'].forEach((id, i) => {
     const el = $(id);
     if (!showGuide) { el.style.display = 'none'; return; }
@@ -1519,6 +1559,7 @@ function calibUpdate(dt) {
     const n = calibSamples.length, avg = k => calibSamples.reduce((a, q) => a + q[k], 0) / n;
     const palm = avg('palm');
     cal.cx = avg('mx'); cal.cy = avg('my');
+    setHeadRest();
     cal.rx = clamp(REACH_X * palm / camAspect, 0.16, 0.8);
     cal.ry = clamp(REACH_Y * palm, 0.16, 0.8);
     calibrating = false;
@@ -1528,6 +1569,63 @@ function calibUpdate(dt) {
   }
 }
 
+// ================= YOUR HEAD (walking and turning) =================
+// remember where your head is now as the "standing still" position
+function setHeadRest() {
+  if (performance.now() - head.seen > 500) { head.x0 = null; return; }   // learnt as soon as the head is seen
+  head.x0 = head.x; head.y0 = head.y; head.w0 = head.w; head.yaw0 = head.yaw; head.hist = [];
+}
+
+// runs every time the head finder has looked at the camera picture
+function onFace(res) {
+  let best = null;
+  for (const d of (res.detections || [])) if (!best || d.boundingBox.width > best.boundingBox.width) best = d;   // the nearest face
+  if (!best) return;
+  const bb = best.boundingBox, k = best.landmarks || [];
+  const x = 1 - bb.xCenter, y = bb.yCenter, w = bb.width;
+  // how far the head is turned: the nose's place between the eyes (0 = looking straight at the screen)
+  let yaw = 0;
+  if (k.length >= 3) {
+    const ex = (k[0].x + k[1].x) / 2, ed = Math.max(0.001, Math.abs(k[0].x - k[1].x));
+    yaw = (k[2].x - ex) / ed;               // > 0 = turned to your left (the picture isn't mirrored here)
+  }
+  const now = performance.now(), fresh = now - head.seen < 400;
+  head.x = fresh ? head.x + (x - head.x) * 0.5 : x;
+  head.y = y;                                // not smoothed: the up-and-down bob is how walking on the spot is seen
+  head.w = fresh ? head.w + (w - head.w) * 0.35 : w;
+  head.yaw = fresh ? head.yaw + (yaw - head.yaw) * 0.4 : yaw;
+  head.seen = now;
+  head.hist.push([now, y / Math.max(0.01, w)]);
+  while (head.hist.length && now - head.hist[0][0] > 900) head.hist.shift();
+  if (head.x0 === null && !calibrating) setHeadRest();
+}
+
+// what your body is asking for: { turn: -1..1 (left / right), go: -1..1 (back / forward) }
+function bodyMove() {
+  const now = performance.now();
+  if (!faceModel || head.x0 === null || now - head.seen > 600) { head.how = ''; return { turn: 0, go: 0 }; }
+  // turn: your head turned left / right
+  const t = head.yaw - head.yaw0;
+  const turn = -Math.sign(t) * clamp((Math.abs(t) - TURN_DEAD) / (TURN_FULL - TURN_DEAD), 0, 1);
+  // walking on the spot: the head bobs up and down (several changes of direction within the last second)
+  let bob = 0;
+  if (head.hist.length >= 6) {
+    const ys = head.hist.map(h => h[1]), mean = ys.reduce((a, q) => a + q, 0) / ys.length;
+    const sd = Math.sqrt(ys.reduce((a, q) => a + (q - mean) * (q - mean), 0) / ys.length) * 2;   // about the size of the bob
+    let flips = 0;
+    for (let i = 2; i < ys.length; i++) if ((ys[i] - ys[i - 1]) * (ys[i - 1] - ys[i - 2]) < 0) flips++;
+    if (flips >= 2) bob = clamp((sd - BOB_START) / (BOB_FULL - BOB_START), 0, 1);
+  }
+  if (bob > 0) head.walkUntil = now + BOB_KEEP * 1000;
+  let go = bob > 0 ? Math.max(0.55, bob) : now < head.walkUntil ? 0.55 : 0;
+  // leaning / stepping in or back: the face looks bigger or smaller
+  const big = head.w / head.w0;
+  if (!go && big > LEAN_IN) go = clamp((big - LEAN_IN) / (LEAN_IN_FULL - LEAN_IN), 0.35, 1);
+  else if (big < LEAN_BACK) go = -clamp((LEAN_BACK - big) / (LEAN_BACK - LEAN_BACK_FULL), 0.35, 1);
+  head.how = go > 0 ? (bob > 0 || now < head.walkUntil ? 'walking' : 'leaning in') : go < 0 ? 'stepping back' : '';
+  return { turn, go };
+}
+
 // ================= HAND TRACKING (camera) =================
 const LINKS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 let hands = null, camAspect = 4 / 3;
@@ -1535,13 +1633,18 @@ let hands = null, camAspect = 4 / 3;
 // runs every time the camera has looked for hands
 function onHand(res) {
   const now = performance.now();
+  // hands are measured from your head, so walking on the spot, leaning or stepping doesn't move the box you hold
+  const bodyOk = faceModel && head.x0 !== null && now - head.seen < 500;
+  const sc = bodyOk ? head.w0 / Math.max(0.01, head.w) : 1;
   tracked = (res.multiHandLandmarks || []).slice(0, 2).map(lm => {
     // distance between two hand points (corrected so the picture's shape doesn't stretch it)
     const dist = (a, b) => Math.hypot((lm[a].x - lm[b].x) * camAspect, lm[a].y - lm[b].y);
     const palm = Math.max(0.0001, dist(0, 9));
-    return { lm, palm,
-      x: 1 - lm[9].x, y: lm[9].y,                          // where it is in the (mirrored) camera picture
-      u: (1 - lm[9].x - cal.cx) / cal.rx + 0.5, v: (lm[9].y - cal.cy) / cal.ry + 0.55 };   // where that is on screen (hands at rest = middle)
+    let hx = 1 - lm[9].x, hy = lm[9].y;                    // where it is in the (mirrored) camera picture
+    if (bodyOk) { hx = head.x0 + (hx - head.x) * sc; hy = head.y0 + (hy - head.y) * sc; }
+    return { lm, palm: palm * sc,
+      x: 1 - lm[9].x, y: lm[9].y,
+      u: (hx - cal.cx) / cal.rx + 0.5, v: (hy - cal.cy) / cal.ry + 0.55 };   // where that is on screen (hands at rest = middle)
   }).sort((a, b) => a.u - b.u);
   trackedAt = now;
 
@@ -1549,7 +1652,7 @@ function onHand(res) {
   if (tracked.length === 2) {
     const L = tracked[0], R = tracked[1];
     u = (L.u + R.u) / 2; v = (L.v + R.v) / 2;
-    const roll = Math.atan2(-(R.v - L.v) * window.innerHeight, (R.u - L.u) * window.innerWidth);   // tilt of the line between the hands
+    const roll = Math.atan2(-(R.y - L.y), (R.x - L.x) * camAspect);   // real tilt of the line between your hands (like a steering wheel)
     input.roll += (roll - input.roll) * 0.3;
   } else if (tracked.length === 1) {
     const h = tracked[0];
@@ -1575,6 +1678,13 @@ function drawCorner() {
     g.beginPath();
     for (const [a, b] of LINKS) { g.moveTo((1 - h.lm[a].x) * W, h.lm[a].y * H); g.lineTo((1 - h.lm[b].x) * W, h.lm[b].y * H); }
     g.stroke();
+  }
+  if (faceModel) {                         // a dot: where your head is compared with your "standing still" place
+    const cx = W - 28, cy = 28;
+    g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.5)';
+    g.beginPath(); g.arc(cx, cy, 20, 0, 7); g.stroke();
+    g.fillStyle = head.x0 === null || performance.now() - head.seen > 600 ? '#ffd27a' : (head.turn || head.go) ? '#5dff8f' : '#ffffff';
+    g.beginPath(); g.arc(cx + head.turn * 14, cy - head.go * 14, 5, 0, 7); g.fill();
   }
   if (!tracked.length) {
     g.fillStyle = '#ffd27a'; g.font = 'bold 16px system-ui, sans-serif'; g.textAlign = 'center';
@@ -1674,12 +1784,29 @@ async function startCamera() {
   hands.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
   hands.onResults(onHand);
 
-  // keep sending camera pictures to the hand tracker
-  let busy = false;
+  // the head finder, for walking and turning with your body
+  msg.textContent = 'Downloading the head finder…';
+  try {
+    let fb = null;
+    for (const u of FACE_URLS) { try { await loadScript([u + 'face_detection.js']); fb = u; break; } catch (e) {} }
+    if (!fb || !window.FaceDetection) throw new Error('no');
+    const f = new FaceDetection({ locateFile: x => fb + x });
+    f.setOptions({ model: 'short', minDetectionConfidence: 0.5 });
+    f.onResults(onFace);
+    await f.initialize();
+    faceModel = f;
+  } catch (e) { faceModel = null; }       // without it you turn with your hands at the screen edges instead
+
+  // keep sending camera pictures to the hand tracker (and, about 15 times a second, to the head finder)
+  let busy = false, faceAt = 0;
   const tick = async () => {
     if (camStream && !busy && video.readyState >= 2) {
       busy = true;
       try { await hands.send({ image: video }); } catch (e) {}
+      if (faceModel && performance.now() - faceAt > 66) {
+        faceAt = performance.now();
+        try { await faceModel.send({ image: video }); } catch (e) {}
+      }
       busy = false;
     }
     requestAnimationFrame(tick);

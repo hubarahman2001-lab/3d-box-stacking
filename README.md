@@ -10,15 +10,18 @@ A training game for people who pick up and stack boxes. Trainees practise handli
 
 ## How to play
 
-Stand about **one big step back (1–1.5 m)** from the laptop, ideally with the laptop raised to chest height, so the camera sees you from the waist up. When the game starts it shows a **Get ready** card: hold both open hands in front of your chest and keep still for a moment. The game measures your reach, so your hands can reach the whole screen from where you stand. Press 📏 **Re-measure** (or C) if someone else takes over or you move.
+Play **standing** (about one big step back, so the camera sees your face and both hands) or **sitting** at the laptop. When the game starts it shows a **Get ready** card: look at the screen and hold both open hands in front of your chest for a moment. That's your "standing still" position. **↻ Re-measure** (or C) does it again, for example if you sit down or move.
 
-- **Lift:** point at a box you can reach and two hand outlines appear on its sides. Put your hands there, then squeeze in.
-- **Carry:** the box goes where you point. It turns with you as you walk.
-- **Turn the box:** tilt your hands like a steering wheel to **tip** it over, or push one hand towards the screen to **spin** it. Bring your hands back level before the next turn. The hint at the top tells you which way, for example "tilt your hands to the RIGHT" or "push your LEFT hand towards the screen".
-- **Put down:** move your hands apart. Over a glowing spot in the plan it clicks into place.
-- **Walk:** point at a box that's too far away and hold still, or carry a box and hold it over the build zone. A ring fills up and you walk there.
-- **Turn yourself:** put your hands in the **TURN** zones at the left or right edge of the screen.
-- **Yellow arrow:** when what you need isn't on screen, hold your hands on it to go to the next box, or to the spot the box you're carrying goes in.
+You move like in real life:
+
+- **Walk forward:** walk on the spot (standing), or lean in towards the laptop (sitting). Stepping in also works.
+- **Walk back:** step or lean back.
+- **Turn:** turn your head left or right. Look straight at the screen again to stop.
+- **Lift:** put your hands on both sides of a box you can reach (outlines show where), then squeeze in, like gripping a real box.
+- **Carry:** the box stays between your hands and comes with you as you walk.
+- **Turn the box:** twist it with your hands. Tilt them like a steering wheel to **tip** it over, or push one hand towards the screen to **spin** it. The box follows your hands and clicks round a quarter turn. Bring your hands back level before the next turn. The hint at the top says which way.
+- **Put down:** hold it over its glowing spot and move your hands apart. Then drop your hands for a moment before reaching for the next box, so nothing gets picked up by mistake.
+- **Yellow arrow:** when the next box (or the spot for the box you carry) isn't on screen, an arrow at the edge shows which way to turn.
 - **Pause:** ❚❚ at the top, or P / Esc. 🔊 / M turns the sound off.
 
 Mouse instead of camera: hold on a box to carry it, Q / E or the mouse wheel to spin it, Z / X to tip it, click a far box or the yellow arrow to walk to it, W A S D or the arrow keys to walk and turn. On a touch screen, hold the box with one finger and tap the Tip / Spin buttons with another.
@@ -81,10 +84,13 @@ Controls:
 - `ROT_TILT`, `ROT_SPIN`, `ROT_HOLD`: how far to tilt your hands, how far to push one hand forward, and how long to hold it, to turn the box.
 - `SQUEEZE`, `GRIP_TIME`, `RELEASE_APART`: how much to squeeze to lift, how long before it lifts, and how far apart to move your hands to put it down.
 - `REACH_X`, `REACH_Y`, `CALIB_TIME`: how much hand movement covers the screen, and how long to hold still on the Get ready card.
-- `DWELL`: how long to hold still to walk somewhere. `TURN_EDGE`: how wide the turn zones are.
+- `REGRAB_WAIT`, `REGRAB_AWAY`: after putting a box down, how long before you can lift again, and how long your hands must be off the box first.
+- `TURN_DEAD`, `TURN_FULL`: how far to turn your head to start turning, and to turn at full speed.
+- `BOB_START`, `BOB_FULL`, `BOB_KEEP`: how much your head must bob when you walk on the spot, and how long you keep walking after you stop.
+- `LEAN_IN`, `LEAN_BACK` (and the `_FULL` ones): how far to lean or step in / back to walk forward / back.
 
 ## Privacy
 
-Everything runs on your device. The camera picture is never recorded or sent anywhere. Only your hands' outline is shown on screen. The camera is switched off when you go back to the menu. Names, results and the sound setting are stored in the browser on that laptop only.
+Everything runs on your device. The camera picture is never recorded or sent anywhere. Only your hands' outline is shown on screen. The camera also finds your face (just its position, to see you walk and turn); nothing about it is kept. The camera is switched off when you go back to the menu. Names, results and the sound setting are stored in the browser on that laptop only.
 
-Hand tracking uses MediaPipe, and the 3D room uses three.js.
+Hand and face tracking use MediaPipe, and the 3D room uses three.js.
