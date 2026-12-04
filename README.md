@@ -94,3 +94,9 @@ Controls:
 Everything runs on your device. The camera picture is never recorded or sent anywhere. Only your hands' outline is shown on screen. The camera also finds your face (just its position, to see you walk and turn); nothing about it is kept. The camera is switched off when you go back to the menu. Names, results and the sound setting are stored in the browser on that laptop only.
 
 Hand and face tracking use MediaPipe, and the 3D room uses three.js.
+
+## Copyright
+
+© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.
+
+This is not open source. See [LICENSE](LICENSE).
