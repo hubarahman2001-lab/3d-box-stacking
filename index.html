@@ -426,7 +426,7 @@ let dwell = { key: null, t: 0 }; // what the pointer has been resting on, and fo
 let finderAt = null;             // where the "boxes this way" arrow is on screen, when it's showing
 
 // what the hands (or mouse) are doing right now. u, v = the pointer on screen (0..1)
-const input = { active: false, u: 0.5, v: 0.5, lastSeen: 0, down: false, roll: 0 };
+const input = { active: false, u: 0.5, v: 0.5, tu: 0.5, tv: 0.5, lastSeen: 0, down: false, roll: 0 };   // tu/tv = newest tracked spot; u/v glide to it every frame
 let tracked = [], trackedAt = 0; // the hands the camera sees right now (left one on screen first)
 let handModels = [];             // the two 3D hands
 let gripT = 0;                   // how long the hands have been on the box's sides
@@ -532,9 +532,9 @@ function heldWorldQ() { return snapQ(yawQ(player.yaw).multiply(held.rq)); }
 function buildScene() {
   makeTextures();
   renderer = new THREE.WebGLRenderer({ canvas: $('scene'), antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x141a26);
@@ -548,7 +548,7 @@ function buildScene() {
   scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a3040, 0.8));
   const sun = new THREE.DirectionalLight(0xffffff, 0.8);
   sun.position.set(5, 12, 6); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.left = -12; sun.shadow.camera.right = 12;
   sun.shadow.camera.top = 12; sun.shadow.camera.bottom = -12;
   scene.add(sun);
@@ -1429,6 +1429,7 @@ function frame(t) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
   let sides = null;
+  if (mode === 'cam') { const k = 1 - Math.exp(-dt * 14); input.u += (input.tu - input.u) * k; input.v += (input.tv - input.v) * k; }   // glide every frame, not only when the tracker reports (it reports far less often than 60 times a second)
 
   if (calibrating && !paused) calibUpdate(dt);
   else if (playing && !paused) {
@@ -1704,7 +1705,7 @@ function onHand(res) {
   if (u !== null) {
     u = clamp(u, 0, 1); v = clamp(v, 0, 1);
     if (!input.active) { input.u = u; input.v = v; }
-    else { input.u += (u - input.u) * SMOOTH; input.v += (v - input.v) * SMOOTH; }
+    input.tu = u; input.tv = v;
     input.active = true; input.lastSeen = now;
   }
   drawCorner();
@@ -1799,7 +1800,7 @@ async function startCamera() {
   let stream;
   try {
     // a sharper picture helps the tracker find hands further away (when standing back from the laptop)
-    stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false });
+    stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 30 }, facingMode: 'user' }, audio: false });
   } catch (e) {
     msg.textContent = 'Could not use the camera. Allow camera access, or play with mouse / touch.';
     return false;
@@ -1844,7 +1845,7 @@ async function startCamera() {
     if (camStream && !busy && video.readyState >= 2) {
       busy = true;
       try { await hands.send({ image: video }); } catch (e) {}
-      if (faceModel && performance.now() - faceAt > 66) {
+      if (faceModel && performance.now() - faceAt > 120) {
         faceAt = performance.now();
         try { await faceModel.send({ image: video }); } catch (e) {}
       }
