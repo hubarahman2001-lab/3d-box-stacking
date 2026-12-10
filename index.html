@@ -117,6 +117,44 @@
   th, td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,.08); white-space: nowrap; }
   th { position: sticky; top: 0; background: #283149; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: #c9d2e6; }
   td.why { white-space: normal; color: #c9d2e6; font-size: 13px; }
+
+  /* ===== restyle 2026-12: loading-dock look (hazard tape, steel, stencil headings) ===== */
+  @font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url(fonts/barlow-cond-700.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Barlow"; font-weight: 500; src: url(fonts/barlow-500.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Barlow"; font-weight: 700; src: url(fonts/barlow-700.woff2) format("woff2"); font-display: swap; }
+  :root { --tape: repeating-linear-gradient(-45deg, #ffc400 0 12px, #15171a 12px 24px); --yel: #ffc400; --steel: #22262c; }
+  html, body { font-family: Barlow, system-ui, sans-serif; font-weight: 500; background: #15171a; }
+  h1 { font-family: "Barlow Condensed", Barlow, sans-serif; font-weight: 700; font-size: 34px; letter-spacing: .5px; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .ic { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: -.18em; margin-right: 6px; }
+  h1 .ic { margin: 0; color: var(--yel); }
+  .card { background: var(--steel); border: 0; border-radius: 6px; position: relative; padding-top: 36px; box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+  .card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; border-radius: 6px 6px 0 0; background: var(--tape); }
+  #calib .card { background: rgba(34,38,44,.94); }
+  .overlay { background: rgba(14,15,18,.88); }
+  p { color: #d4d8df; }
+  .how { background: #1a1d22; border-left: 4px solid var(--yel); border-radius: 4px; }
+  .how div { color: #e6e9ee; }
+  .pill { background: rgba(21,23,26,.86); border: 1px solid rgba(255,255,255,.16); border-radius: 4px; font-weight: 700; }
+  #hint { border-color: var(--yel); border-left-width: 5px; }
+  #hud button.pill:hover { border-color: var(--yel); }
+  #mute.pill { padding: 8px 10px; } #mute .ic { margin: 0; display: block; }
+  button { border-radius: 4px; }
+  .main { background: var(--yel); color: #15171a; font-size: 18px; box-shadow: 0 4px 0 #a37b00; display: flex; align-items: center; justify-content: center; }
+  .main:active { transform: translateY(3px); box-shadow: 0 1px 0 #a37b00; }
+  .tut { background: transparent; color: var(--yel); border: 2px solid var(--yel); }
+  .alt { border-radius: 4px; }
+  .level { background: #2d323a; border-bottom: 3px solid #14161a; }
+  .level.on { background: var(--yel); color: #15171a; border-bottom-color: #a37b00; }
+  .level small { opacity: .8; }
+  #name { background: #14161a; border-radius: 4px; border-color: rgba(255,255,255,.22); }
+  #name:focus-visible, button:focus-visible { outline: 3px solid var(--yel); outline-offset: 2px; }
+  #msg, #calibMsg { color: var(--yel); }
+  th { background: #2d323a; } .stars { color: var(--yel); }
+  #rules { border-radius: 4px; border-left: 4px solid var(--yel); background: rgba(21,23,26,.88); }
+  #pad button, #rotPad button { border-radius: 4px; background: rgba(21,23,26,.85); }
+  .guide { border-radius: 6px; font-size: 0; } .guide .ic { width: 30px; height: 30px; margin: 9px; stroke: #fff; } #gR span { display: block; }
+  .guide.ok .ic { stroke: #5dff8f; }
+  #find span { border-radius: 4px; background: var(--yel); }
 </style>
 </head>
 <body>
@@ -129,8 +167,8 @@
   <div class="pill" id="mist">⚠ 0 mistakes</div>
   <div class="pill" id="hint">Show both hands to the camera</div>
   <div id="hudRight">
-    <button class="pill" id="recal" title="Measure your reach again (C)">📏 Re-measure</button>
-    <button class="pill" id="mute" title="Sound on / off (M)">🔊</button>
+    <button class="pill" id="recal" title="Measure your reach again (C)">Re-measure</button>
+    <button class="pill" id="mute" title="Sound on / off (M)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9.5h4L13 5v14l-5-4.5H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
     <button class="pill" id="pause" title="Pause (P or Esc)">❚❚</button>
     <button class="pill" id="restart">↻ Restart</button>
   </div>
@@ -148,13 +186,13 @@
   <button data-r="spinCCW" title="Spin left (Q)">⟲ Spin</button><button data-r="spinCW" title="Spin right (E)">Spin ⟳</button>
 </div>
 <div id="calib" class="hidden"><div class="card">
-  <h1>📏 Get ready</h1>
+  <h1>Get ready</h1>
   <p>Stand where you'll play, about <b>one big step back (1–1.5 m)</b>, so the camera sees you from the waist up. If you can, raise the laptop to chest height.</p>
   <p>Look straight at the screen, hold <b>both open hands up in front of your chest</b> and keep still. This is your "standing still" position.</p>
   <div class="bar"><i id="calibBar"></i></div>
   <p id="calibMsg">Can't see both hands yet</p>
 </div></div>
-<div class="guide" id="gL">✋</div><div class="guide" id="gR"><span>✋</span></div>
+<div class="guide" id="gL"><svg class="ic" viewBox="0 0 24 24"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-1V4a1.5 1.5 0 0 1 3 0v7m0-5.5a1.5 1.5 0 0 1 3 0V13m0-3.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.7-2.3L4 14.5a1.6 1.6 0 0 1 2.4-2L8 14"/></svg></div><div class="guide" id="gR"><span><svg class="ic" viewBox="0 0 24 24"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-1V4a1.5 1.5 0 0 1 3 0v7m0-5.5a1.5 1.5 0 0 1 3 0V13m0-3.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.7-2.3L4 14.5a1.6 1.6 0 0 1 2.4-2L8 14"/></svg></span></div>
 <div class="hand" id="hL"></div><div class="hand" id="hR"></div>
 <div id="dwell"></div>
 <canvas id="handView" width="240" height="180"></canvas>
@@ -162,31 +200,31 @@
 
 <div id="menu" class="overlay">
   <div class="card">
-    <h1>📦 3D Box Stacking</h1>
+    <h1><svg class="ic" viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/></svg>3D Box Stacking</h1>
     <p>Practise handling boxes the right way: pick them up, turn them the right way round and stack them in the yellow <b>build zone</b> exactly like the see-through plan shows, following the rules for each plan.</p>
     <div class="how">
-      <div>🧍 <b>Stand one big step back</b>, or sit. The camera needs to see your face and both hands.</div>
-      <div>🚶 <b>Walk on the spot</b> = walk forward (sitting: <b>lean in</b>) · <b>step / lean back</b> = walk back</div>
-      <div>↩️ <b>Turn your head</b> left or right = turn</div>
-      <div>✋📦🤚 <b>Hands on both sides of a box, squeeze in</b> = pick it up</div>
-      <div>🔄 <b>Twist the box with your hands</b>: tilt them like a steering wheel to tip it, push one hand forward to spin it</div>
-      <div>👐 <b>Move your hands apart</b> = put it down · then drop your hands before picking up the next one</div>
+      <div><b>Stand one big step back</b>, or sit. The camera needs to see your face and both hands.</div>
+      <div><b>Walk on the spot</b> = walk forward (sitting: <b>lean in</b>) · <b>step / lean back</b> = walk back</div>
+      <div><b>Turn your head</b> left or right = turn</div>
+      <div><b>Hands on both sides of a box, squeeze in</b> = pick it up</div>
+      <div><b>Twist the box with your hands</b>: tilt them like a steering wheel to tip it, push one hand forward to spin it</div>
+      <div><b>Move your hands apart</b> = put it down · then drop your hands before picking up the next one</div>
       <div style="opacity:.75">Mouse: hold on a box to carry it · Q / E or mouse wheel = spin it · Z / X = tip it · click a far box or the yellow arrow to walk to it · W A S D or arrows = walk / turn · P = pause</div>
     </div>
     <input id="name" maxlength="40" autocomplete="off" placeholder="Your name (your results are saved under it)">
-    <button class="tut" id="tutorial">👋 New here? Try the tutorial first</button>
+    <button class="tut" id="tutorial">New here? Try the tutorial first</button>
     <div class="row" id="levels"></div>
     <div id="best"></div>
-    <button class="main" id="startCam">🎥 Start with camera</button>
+    <button class="main" id="startCam"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>Start with camera</button>
     <button class="alt" id="startMouse" style="margin-bottom:8px">Play with mouse / touch</button>
-    <button class="alt" id="openResults">📋 Results</button>
+    <button class="alt" id="openResults">Results</button>
     <p id="msg"></p>
   </div>
 </div>
 
 <div id="win" class="overlay hidden">
   <div class="card">
-    <h1 id="winTitle">🎉 Built it!</h1>
+    <h1 id="winTitle">Built it!</h1>
     <div class="stars" id="stars"></div>
     <p>Your time</p>
     <div id="winTime">0.0 s</div>
@@ -200,7 +238,7 @@
 
 <div id="results" class="overlay hidden">
   <div class="card wide">
-    <h1>📋 Results</h1>
+    <h1>Results</h1>
     <p id="resWho"></p>
     <div class="tablewrap"><table id="resTable"></table></div>
     <button class="main" id="resClose">Close</button>
@@ -219,6 +257,7 @@
 
 <script>
 'use strict';
+const SPK_ON='<svg class="ic" viewBox="0 0 24 24"><path d="M4 9.5h4L13 5v14l-5-4.5H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>',SPK_OFF='<svg class="ic" viewBox="0 0 24 24"><path d="M4 9.5h4L13 5v14l-5-4.5H4zm16 9 5 6m0-6-5 6"/></svg>';
 
 // ================= SETTINGS (safe to change) =================
 const BOX = 0.8;                 // size of each box
@@ -275,12 +314,12 @@ const TYPES = [
 // THE RULES. Each plan lists which of these it checks. Breaking one counts as a mistake, and the trainee
 // is told why (text = shown on screen during the plan, tip = shown on the results screen).
 const RULES = {
-  upright:    { icon: '⬆️', text: 'This side up: the arrows on the box point up',     tip: 'Turn the box so its arrows point up before you put it down.' },
-  labelOut:   { icon: '🏷️', text: 'Label facing out, towards you',                     tip: 'Spin the box so its white label faces out of the stack.' },
-  heavyLow:   { icon: '🏋️', text: 'Heavy boxes low: never on top of lighter boxes',    tip: 'Put the heaviest boxes down first, at the bottom.' },
-  fragileTop: { icon: '🍷', text: 'Nothing on top of a fragile box',                   tip: 'Fragile boxes go last, on the top layer.' },
-  order:      { icon: '🧱', text: 'Build from the bottom up, one layer at a time',     tip: 'Fill each layer before starting the one above it.' },
-  wrongSpot:  { icon: '📍', text: 'Each box on its own spot in the plan',              tip: 'Match the box to the see-through box in the plan: same type, same way round.' }
+  upright:    { icon: '↑', text: 'This side up: the arrows on the box point up',     tip: 'Turn the box so its arrows point up before you put it down.' },
+  labelOut:   { icon: '▣', text: 'Label facing out, towards you',                     tip: 'Spin the box so its white label faces out of the stack.' },
+  heavyLow:   { icon: '▼', text: 'Heavy boxes low: never on top of lighter boxes',    tip: 'Put the heaviest boxes down first, at the bottom.' },
+  fragileTop: { icon: '◇', text: 'Nothing on top of a fragile box',                   tip: 'Fragile boxes go last, on the top layer.' },
+  order:      { icon: '≡', text: 'Build from the bottom up, one layer at a time',     tip: 'Fill each layer before starting the one above it.' },
+  wrongSpot:  { icon: '●', text: 'Each box on its own spot in the plan',              tip: 'Match the box to the see-through box in the plan: same type, same way round.' }
 };
 // THE PLANS, played in this order ("Next plan" goes down the list).
 // layers: one entry per layer, bottom layer first.
@@ -682,7 +721,7 @@ function isRight(b) {
 // ================= MISTAKES =================
 function addMistake(rule, msg) {
   mistakes[rule] = (mistakes[rule] || 0) + 1;
-  note = '⚠️ ' + msg; noteUntil = performance.now() + 4000;
+  note = '' + msg; noteUntil = performance.now() + 4000;
   beep(160, 0.3, 'sawtooth', 0.07);
   updateMistakes(true);
 }
@@ -1061,17 +1100,17 @@ function turnAdvice(cam) {
   const rel = yawQ(-player.yaw).multiply(heldWorldQ());   // as you see it
   if (issue === 'upright') {
     const up = AXIS_Y.clone().applyQuaternion(rel);
-    if (up.x < -0.7) return cam ? '⬆️ It\'s on its side — tilt your hands to the RIGHT (right hand down) to stand it up' : '⬆️ It\'s on its side — press X (or Tip ↷) to stand it up';
-    if (up.x > 0.7) return cam ? '⬆️ It\'s on its side — tilt your hands to the LEFT (left hand down) to stand it up' : '⬆️ It\'s on its side — press Z (or ↶ Tip) to stand it up';
-    if (up.y < -0.7) return cam ? '⬆️ It\'s upside down — tilt your hands, level them, and tilt again' : '⬆️ It\'s upside down — press Z twice';
-    return cam ? '⬆️ It\'s lying on its back — push one hand forward to spin it, then tilt it up' : '⬆️ It\'s lying on its back — Q / E to spin it, then Z / X to stand it up';
+    if (up.x < -0.7) return cam ? 'It\'s on its side — tilt your hands to the RIGHT (right hand down) to stand it up' : 'It\'s on its side — press X (or Tip ↷) to stand it up';
+    if (up.x > 0.7) return cam ? 'It\'s on its side — tilt your hands to the LEFT (left hand down) to stand it up' : 'It\'s on its side — press Z (or ↶ Tip) to stand it up';
+    if (up.y < -0.7) return cam ? 'It\'s upside down — tilt your hands, level them, and tilt again' : 'It\'s upside down — press Z twice';
+    return cam ? 'It\'s lying on its back — push one hand forward to spin it, then tilt it up' : 'It\'s lying on its back — Q / E to spin it, then Z / X to stand it up';
   }
   // which way to spin it: the one quarter turn that brings the label round to face out, or two if it faces straight away
   const after = how => AXIS_Z.clone().applyQuaternion(snapQ(turnQ(how).multiply(heldWorldQ()))).z > 0.9;
-  if (after('spinCCW')) return cam ? '🏷️ Label faces the wrong way — push your RIGHT hand towards the screen to spin it round to you' : '🏷️ Label faces the wrong way — press Q (or the wheel) to spin it round to you';
-  if (after('spinCW')) return cam ? '🏷️ Label faces the wrong way — push your LEFT hand towards the screen to spin it round to you' : '🏷️ Label faces the wrong way — press E (or the wheel) to spin it round to you';
-  return cam ? '🏷️ Label faces away — push one hand towards the screen, level your hands, and push again (two quarter turns)'
-             : '🏷️ Label faces away — press Q twice to spin it round to you';
+  if (after('spinCCW')) return cam ? 'Label faces the wrong way — push your RIGHT hand towards the screen to spin it round to you' : 'Label faces the wrong way — press Q (or the wheel) to spin it round to you';
+  if (after('spinCW')) return cam ? 'Label faces the wrong way — push your LEFT hand towards the screen to spin it round to you' : 'Label faces the wrong way — press E (or the wheel) to spin it round to you';
+  return cam ? 'Label faces away — push one hand towards the screen, level your hands, and push again (two quarter turns)'
+             : 'Label faces away — press Q twice to spin it round to you';
 }
 
 // ================= HINTS =================
@@ -1090,7 +1129,7 @@ function updateHint() {
     else if (advice && !dwell.key) t = advice;
     else if (magnet || slotNear(held, SNAP)) t = cam ? 'Move your hands apart to put it down ✔' : 'Let go to put it down ✔';
     else if (dwell.key === 'zone' || dwell.key === 'find') t = 'Hold still — walking to the build zone…';
-    else if (cam && faceModel && head.how) t = head.how === 'walking' ? '🚶 Walking with the box…' : '🚶 ' + head.how[0].toUpperCase() + head.how.slice(1) + '…';
+    else if (cam && faceModel && head.how) t = head.how === 'walking' ? 'Walking with the box…' : '' + head.how[0].toUpperCase() + head.how.slice(1) + '…';
     else if (cam && faceModel && finderAt) t = 'Its spot is that way — turn your head towards the yellow arrow, then walk on the spot';
     else if (finderAt) t = 'Hold the box on the yellow arrow to go to its spot';
     else if (!slots.some(s => !s.filled && s.kind === held.kind)) t = 'No spot needs a ' + letter + ' box any more — it’s a spare, put it down outside the zone';
@@ -1101,12 +1140,12 @@ function updateHint() {
   else if (autoGo) t = autoGo.turnOnly ? 'Turning…' : 'Walking…';
   else if (cam && faceModel && head.x0 === null) t = 'Look at the screen so the camera can see your face';
   else if (cam && grabBlock) t = '✔ Put down — drop your hands, then reach for the next box';
-  else if (cam && faceModel && head.how) t = '🚶 ' + head.how[0].toUpperCase() + head.how.slice(1) + '…';
-  else if (cam && !twoHands) t = 'Show both hands to the camera 🙌';
+  else if (cam && faceModel && head.how) t = '' + head.how[0].toUpperCase() + head.how.slice(1) + '…';
+  else if (cam && !twoHands) t = 'Show both hands to the camera ';
   else if (finderAt && dwell.key === 'find') t = 'Hold still — going to the next box…';
-  else if (hover && tooFar(hover)) t = cam ? (faceModel ? 'Too far to reach — walk on the spot (or lean in) to get closer 🚶' : 'Keep pointing at it — you’ll walk over 🚶') : 'Click it to walk over 🚶';
-  else if (hover && hover.warn.visible) t = cam ? 'Red outline = wrong way round: lift it, turn it, put it back ✋📦🤚' : 'Red outline = wrong way round: lift it, turn it, put it back';
-  else if (hover) t = cam ? 'Hands on both sides of the box, then squeeze in to lift it ✋📦🤚' : 'Hold the button down to lift it';
+  else if (hover && tooFar(hover)) t = cam ? (faceModel ? 'Too far to reach — walk on the spot (or lean in) to get closer ' : 'Keep pointing at it — you’ll walk over ') : 'Click it to walk over ';
+  else if (hover && hover.warn.visible) t = cam ? 'Red outline = wrong way round: lift it, turn it, put it back ' : 'Red outline = wrong way round: lift it, turn it, put it back';
+  else if (hover) t = cam ? 'Hands on both sides of the box, then squeeze in to lift it ' : 'Hold the button down to lift it';
   else if (finderAt) t = cam ? (faceModel ? 'The next box is that way — turn your head towards the yellow arrow' : 'Hold your hands on the yellow arrow to go to the next box') : 'Click the yellow arrow to go to the next box';
   else t = cam ? (faceModel ? 'Walk on the spot = walk · turn your head = turn · reach for a box with both hands' : 'Point at a box · hands at the left / right edge = turn') : 'Click a box · A / D or ◀ ▶ = turn';
   if ($('hint').textContent !== t) $('hint').textContent = t;
@@ -1141,14 +1180,14 @@ function tutorialUpdate() {
 
 function tutorialHint(cam, twoHands) {
   let s;
-  if (tut.step === 0) s = 'Show both hands to the camera 🙌';
+  if (tut.step === 0) s = 'Show both hands to the camera ';
   else if (tut.step === 1) s = !tut.sawLeft ? (cam ? (faceModel ? 'Turn your head to the LEFT to turn left' : 'Move your hands to the LEFT edge to turn left') : 'Press A (or ◀) to turn left')
                             : !tut.sawRight ? (cam ? (faceModel ? 'Now turn your head to the RIGHT' : 'Now the RIGHT edge to turn right') : 'Now press D (or ▶) to turn right')
                             : (cam ? (faceModel ? 'Good! Look straight at the screen again' : 'Good! Bring your hands back to the middle') : 'Good! Now let go of the key');
   else if (tut.step === 2) s = finderAt ? (cam ? (faceModel ? 'The box is that way — turn your head towards the yellow arrow' : 'Hold your hands on the yellow arrow to go back to the box') : 'Click the yellow arrow to go back to the box')
                             : cam && grabBlock ? 'Drop your hands for a moment, then reach for the box again'
-                            : cam && hover && tooFar(hover) ? 'Walk on the spot (or lean in) to get closer to the box 🚶' 
-                            : cam ? (twoHands ? 'Hands on the outlines either side of the box, then squeeze in ✋📦🤚' : 'Show both hands to the camera 🙌')
+                            : cam && hover && tooFar(hover) ? 'Walk on the spot (or lean in) to get closer to the box ' 
+                            : cam ? (twoHands ? 'Hands on the outlines either side of the box, then squeeze in ' : 'Show both hands to the camera ')
                             : 'Point at the box and hold the button down to lift it';
   else if (tut.step === 3 || tut.step === 4) s = turnAdvice(cam) || 'Good — it\'s the right way round';
   else if (tut.step === 5) s = cam && faceModel ? (finderAt ? 'Turn your head towards the yellow arrow, then walk on the spot (or lean in) to the BUILD ZONE'
@@ -1473,7 +1512,7 @@ function showResults() {
   for (const r of mine.slice(0, 100)) {
     const d = new Date(r.at);
     html += '<tr><td>' + d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</td>' +
-      (who ? '' : '<td>' + esc(r.name) + '</td>') + '<td>' + esc(r.plan) + (r.mode === 'mouse' ? ' 🖱' : '') + '</td>' +
+      (who ? '' : '<td>' + esc(r.name) + '</td>') + '<td>' + esc(r.plan) + (r.mode === 'mouse' ? ' ' : '') + '</td>' +
       '<td class="stars" style="font-size:16px;letter-spacing:1px;margin:0">' + starsHtml(r.stars) + '</td><td>' + r.secs.toFixed(1) + ' s</td>' +
       '<td class="why">' + (r.total ? r.total + ': ' + esc(mistakeList(r.mistakes).join(' · ')) : '✔ none') + '</td></tr>';
   }
@@ -1495,17 +1534,17 @@ function win() {
       Object.keys(mistakes).filter(k => mistakes[k] > 0 && RULES[k]).map(k =>
         '<div>' + RULES[k].icon + ' ' + RULES[k].text + (mistakes[k] > 1 ? ' <b>×' + mistakes[k] + '</b>' : '') + '</div><div class="tip">' + RULES[k].tip + '</div>').join('');
   if (level === TUTORIAL) {
-    $('winTitle').textContent = '🎉 Tutorial done!';
+    $('winTitle').textContent = 'Tutorial done!';
     wb.textContent = 'Now try a real plan.';
   } else {
-    $('winTitle').textContent = stars === 3 ? '🎉 Perfect!' : '🎉 Built it!';
+    $('winTitle').textContent = stars === 3 ? 'Perfect!' : 'Built it!';
     const name = playerName();
     // personal best: the fastest time for this plan with no mistakes
     const prev = loadRuns().filter(r => r.name.toLowerCase() === name.toLowerCase() && r.planId === level.id && r.mode === mode && r.total === 0);
     const best = prev.length ? Math.min(...prev.map(r => r.secs)) : null;
     if (total > 0) wb.textContent = best !== null ? 'Your best with no mistakes: ' + best.toFixed(1) + ' s' : 'Build it with no mistakes to set a best time';
     else if (best === null) wb.textContent = 'First perfect build — that’s your time to beat';
-    else if (secs < best) { wb.textContent = '🏆 New best! (was ' + best.toFixed(1) + ' s)'; wb.classList.add('new'); }
+    else if (secs < best) { wb.textContent = 'New best! (was ' + best.toFixed(1) + ' s)'; wb.classList.add('new'); }
     else wb.textContent = 'Your best: ' + best.toFixed(1) + ' s';
     saveRun({ name, planId: level.id, plan: level.name, mode, secs, mistakes: Object.assign({}, mistakes), total, stars, at: Date.now() });
   }
@@ -1935,7 +1974,7 @@ function showLevels() {
   const mine = loadRuns().filter(r => r.planId === level.id && (!who || r.name.toLowerCase() === who.toLowerCase()));
   const top = mine.length ? Math.max(...mine.map(r => r.stars)) : 0;
   const perfect = mine.filter(r => r.total === 0);
-  $('best').innerHTML = level === TUTORIAL ? 'Tutorial chosen — now start with the camera or the mouse 👇'
+  $('best').innerHTML = level === TUTORIAL ? 'Tutorial chosen — now start with the camera or the mouse '
     : mine.length ? (who ? 'Your' : 'Best') + ' result for ' + level.name + ': <span class="stars" style="font-size:16px;letter-spacing:1px">' + starsHtml(top) + '</span>' +
       (perfect.length ? ' · fastest perfect build ' + Math.min(...perfect.map(r => r.secs)).toFixed(1) + ' s' : '')
     : '';
@@ -1944,7 +1983,7 @@ function showLevels() {
 
 function toggleMute() {
   muted = !muted; save('muted', muted);
-  $('mute').textContent = muted ? '🔇' : '🔊';
+  $('mute').innerHTML = muted ? SPK_OFF : SPK_ON;
 }
 
 $('name').value = loadSaved('name', '');
@@ -1971,7 +2010,7 @@ $('pauseMenu').addEventListener('click', toMenu);
 $('toMenu').addEventListener('click', toMenu);
 window.addEventListener('blur', pause);                                   // switched to another window or tab
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
-$('mute').textContent = muted ? '🔇' : '🔊';
+$('mute').innerHTML = muted ? SPK_OFF : SPK_ON;
 showLevels();
 
 // ================= START =================
