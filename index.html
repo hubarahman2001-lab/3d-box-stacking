@@ -135,8 +135,7 @@
   .how { background: #1a1d22; border-left: 4px solid var(--yel); border-radius: 4px; }
   .how div { color: #e6e9ee; }
   .pill { background: rgba(21,23,26,.86); border: 1px solid rgba(255,255,255,.16); border-radius: 4px; font-weight: 700; }
-  #hint { border-color: var(--yel); border-left-width: 5px; }
-  #hud button.pill:hover { border-color: var(--yel); }
+  #hint { border-color: var(--yel); border-left-width: 5px; }@media (hover:hover) and (pointer:fine){#hud button.pill:hover{ border-color: var(--yel); }}
   #mute.pill { padding: 8px 10px; } #mute .ic { margin: 0; display: block; }
   button { border-radius: 4px; }
   .main { background: var(--yel); color: #15171a; font-size: 18px; box-shadow: 0 4px 0 #a37b00; display: flex; align-items: center; justify-content: center; }
@@ -155,7 +154,13 @@
   .guide { border-radius: 6px; font-size: 0; } .guide .ic { width: 30px; height: 30px; margin: 9px; stroke: #fff; } #gR span { display: block; }
   .guide.ok .ic { stroke: #5dff8f; }
   #find span { border-radius: 4px; background: var(--yel); }
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}/* tool-book floors (Charles design principles): 44px touch targets, 12px text, 16px inputs */
+#recal{min-height:44px;}
+#mute{min-height:44px;}
+#pause{min-height:44px;}
+#restart{min-height:44px;}
+#name{min-height:44px;}
+</style>
 </head>
 <body>
 
