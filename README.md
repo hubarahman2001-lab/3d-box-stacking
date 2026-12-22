@@ -1,4 +1,4 @@
-**Live → [https://hubarahman2001-lab.github.io/3d-box-stacking/](https://hubarahman2001-lab.github.io/3d-box-stacking/)**
+**Live → [https://hubarahman2001-lab.github.io/3d-box-stacking/](https://hubarahman2001-lab.github.io/3d-box-stacking/)** (goes live once the repo is public and GitHub Pages is on)
 
 # 3D Box Stacking
 
