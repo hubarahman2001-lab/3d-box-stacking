@@ -24,7 +24,7 @@ You move like in real life:
 - **Turn the box:** twist it with your hands. Tilt them like a steering wheel to **tip** it over, or push one hand towards the screen to **spin** it. The box follows your hands and clicks round a quarter turn. Bring your hands back level before the next turn. The hint at the top says which way.
 - **Put down:** hold it over its glowing spot and move your hands apart. Then drop your hands for a moment before reaching for the next box, so nothing gets picked up by mistake.
 - **Yellow arrow:** when the next box (or the spot for the box you carry) isn't on screen, an arrow at the edge shows which way to turn.
-- **Pause:** ❚❚ at the top, or P / Esc. 🔊 / M turns the sound off.
+- **Pause:** The pause button at the top, or P / Esc. The speaker button or M turns the sound off.
 
 Mouse instead of camera: hold on a box to carry it, Q / E or the mouse wheel to spin it, Z / X to tip it, click a far box or the yellow arrow to walk to it, W A S D or the arrow keys to walk and turn. On a touch screen, hold the box with one finger and tap the Tip / Spin buttons with another.
 
@@ -43,14 +43,14 @@ The game comes with **example** box types and rules. Replace them with your comp
 
 | Rule | What counts as a mistake |
 | --- | --- |
-| ⬆️ This side up | Putting a box down on its side or upside down |
-| 🏷️ Label facing out | Putting a box down with its label not facing out of the stack |
-| 🏋️ Heavy boxes low | Putting a box on top of a lighter box |
-| 🍷 Nothing on fragile | Putting anything on top of a fragile box |
-| 🧱 Bottom up | Starting a layer before the one under it is finished |
-| 📍 Right spot | Putting a box on a spot meant for a different box |
+| This side up | Putting a box down on its side or upside down |
+| Label facing out | Putting a box down with its label not facing out of the stack |
+| Heavy boxes low | Putting a box on top of a lighter box |
+| Nothing on fragile | Putting anything on top of a fragile box |
+| Bottom up | Starting a layer before the one under it is finished |
+| Right spot | Putting a box on a spot meant for a different box |
 
-Each plan lists its rules in the corner of the screen. A mistake shows a ⚠️ message saying what went wrong. A box on the right spot but the wrong way round gets a red outline and doesn't count until it's picked up, turned and put back. A box on the wrong spot is moved out of the build zone.
+Each plan lists its rules in the corner of the screen. A mistake shows a warning message saying what went wrong. A box on the right spot but the wrong way round gets a red outline and doesn't count until it's picked up, turned and put back. A box on the wrong spot is moved out of the build zone.
 
 Seven plans, in order: the Tutorial, then Wall, Tower, Pyramid, L-shape, Cube and Big pyramid. They start easy, with only a few rules and fewer boxes starting the wrong way round, and add more as they go. The tutorial walks through every move step by step.
 
@@ -62,7 +62,7 @@ Trainees type their name in the menu. Each finished plan gives:
 - **Time**, and a personal best: the fastest build with no mistakes.
 - **A list of the mistakes**, with a tip for each one.
 
-Everything is saved on the laptop. **📋 Results** in the menu shows a trainee's past rounds (or everyone's, if no name is typed), and can clear them.
+Everything is saved on the laptop. **Results** in the menu shows a trainee's past rounds (or everyone's, if no name is typed), and can clear them.
 
 ## Running it
 
