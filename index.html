@@ -418,6 +418,7 @@ let renderer, scene, camera, raycaster, landRing;
 let boxes = [];                  // every box: { mesh, kind, vy, resting, held, wasRight }
 let slots = [];                  // every spot in the plan: { x, y, z, level, kind, ghost, edges, filled, open }
 let level = LEVELS.find(l => l.id === loadSaved('level', 'wall')) || LEVELS[0];   // the plan being built
+let dragId = null, kept = false;   // mouse / touch: which finger carries the box; kept = still yours after a pause
 const player = { x: 0, z: 4.5, yaw: 0 };   // where you stand and which way you face
 const PLAYER_R = 0.35;           // how wide you are (you can't walk through boxes)
 const keys = { left: false, right: false, fwd: false, back: false };
@@ -950,7 +951,7 @@ function handsApart() {
 }
 
 function pickUp(b) {
-  held = b; b.held = true; b.resting = false; b.vy = 0; b.wasRight = false;
+  held = b; b.held = true; kept = false; b.resting = false; b.vy = 0; b.wasRight = false;
   b.rq = yawQ(-player.yaw).multiply(b.q);   // its turn as you see it, so it turns with you as you walk
   b.warn.visible = false; rotWant = null; rotT = 0; rotArmed = false; wheelAcc = 0;
   if (hover) setGlow(hover, false);
@@ -963,6 +964,7 @@ function pickUp(b) {
 
 function drop() {
   if (!held) return;
+  kept = false;
   const b = held; held = null; b.held = false; b.vy = 0;
   rearm = mode === 'cam' ? b : null;       // hands must leave this box before it can be lifted again
   if (mode === 'cam') grabBlock = { until: performance.now() + REGRAB_WAIT * 1000, away: 0 };   // and no other box gets grabbed by mistake
@@ -1130,6 +1132,7 @@ function updateHint() {
   let t;
   if (performance.now() < noteUntil) t = note;
   else if (tut) t = tutorialHint(cam, twoHands);
+  else if (kept && held) t = 'You still have the box — press and hold, move it, then let go to put it down';
   else if (held) {
     // which way the label faces changes as you turn to walk, so only mention it once you're at the box's spot
     const goal = heldGoal(), nearSpot = magnet || slotNear(held, SNAP) || (goal && Math.hypot(goal.x - player.x, goal.z - player.z) < 4);
@@ -1454,7 +1457,7 @@ function frame(t) {
       if (h !== hover) { if (hover) setGlow(hover, false); hover = h; if (hover) setGlow(hover, true); }
     }
     if (mode === 'cam') { sides = handsGrip(dt); turnGesture(dt); }
-    else if (held && !input.down) drop();
+    else if (held && !input.down && !kept) drop();
     if (held) carry();
     updateDwell(dt);
 
@@ -1570,7 +1573,7 @@ function win() {
 function pause() {
   if (!playing || paused) return;
   paused = true; pausedAt = performance.now();
-  if (mode === 'mouse') { input.down = false; keys.left = keys.right = keys.fwd = keys.back = false; }
+  if (mode === 'mouse') { input.down = false; keys.left = keys.right = keys.fwd = keys.back = false; kept = !!held; }   // the box stays with you
   $('paused').classList.remove('hidden');
 }
 function resume() {
@@ -1877,15 +1880,15 @@ function stopCamera() {
 }
 
 // ================= MOUSE / TOUCH =================
-let dragId = null;                 // which finger (or the mouse) is carrying the box
 function setupPointer() {
   const c = $('scene');
-  const move = e => { if (mode !== 'mouse' || (held && e.pointerId !== dragId)) return; input.u = e.clientX / window.innerWidth; input.v = e.clientY / window.innerHeight; input.active = true; };
+  const move = e => { if (mode !== 'mouse' || (held && !kept && e.pointerId !== dragId)) return; input.u = e.clientX / window.innerWidth; input.v = e.clientY / window.innerHeight; input.active = true; };
   c.addEventListener('pointermove', move);
   c.addEventListener('pointerdown', e => {
-    if (mode !== 'mouse' || !playing || paused || held) return;
+    if (mode !== 'mouse' || !playing || paused || (held && !kept)) return;
     move(e); input.down = true;
     try { c.setPointerCapture(e.pointerId); } catch (err) {}
+    if (held) { kept = false; dragId = e.pointerId; return; }        // carrying on after a pause
     const b = findHover();
     if (b && !tooFar(b)) { pickUp(b); dragId = e.pointerId; }                                // in reach: lift it
     else if (b) walkTo(b.mesh.position.x, b.mesh.position.z, WALK_STOP); // too far: walk over to it
