@@ -210,15 +210,6 @@
   <div class="card">
     <h1><svg class="ic" viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/></svg>3D Box Stacking</h1>
     <p>Practise handling boxes the right way: pick them up, turn them the right way round and stack them in the yellow <b>build zone</b> exactly like the see-through plan shows, following the rules for each plan.</p>
-    <div class="how">
-      <div><b>Stand one big step back</b>, or sit. The camera needs to see your face and both hands.</div>
-      <div><b>Walk on the spot</b> = walk forward (sitting: <b>lean in</b>) · <b>step / lean back</b> = walk back</div>
-      <div><b>Turn your head</b> left or right = turn</div>
-      <div><b>Hands on both sides of a box, squeeze in</b> = pick it up</div>
-      <div><b>Twist the box with your hands</b>: tilt them like a steering wheel to tip it, push one hand forward to spin it</div>
-      <div><b>Move your hands apart</b> = put it down · then drop your hands before picking up the next one</div>
-      <div style="opacity:.75">Mouse: hold on a box to carry it · Q / E or mouse wheel = spin it · Z / X = tip it · click a far box or the yellow arrow to walk to it · W A S D or arrows = walk / turn · P = pause</div>
-    </div>
     <input id="name" maxlength="40" autocomplete="off" placeholder="Your name (your results are saved under it)">
     <button class="tut" id="tutorial">New here? Try the tutorial first</button>
     <div class="row" id="levels"></div>
@@ -227,6 +218,15 @@
     <button class="alt" id="startMouse" style="margin-bottom:8px">Play with mouse / touch</button>
     <button class="alt" id="openResults">Results</button>
     <p id="msg"></p>
+    <div class="how" style="margin:14px 0 0">
+      <div><b>Stand one big step back</b>, or sit. The camera needs to see your face and both hands.</div>
+      <div><b>Walk on the spot</b> = walk forward (sitting: <b>lean in</b>) · <b>step / lean back</b> = walk back</div>
+      <div><b>Turn your head</b> left or right = turn</div>
+      <div><b>Hands on both sides of a box, squeeze in</b> = pick it up</div>
+      <div><b>Twist the box with your hands</b>: tilt them like a steering wheel to tip it, push one hand forward to spin it</div>
+      <div><b>Move your hands apart</b> = put it down · then drop your hands before picking up the next one</div>
+      <div style="opacity:.75">Mouse: hold on a box to carry it · Q / E or mouse wheel = spin it · Z / X = tip it · click a far box or the yellow arrow to walk to it · W A S D or arrows = walk / turn · P = pause</div>
+    </div>
   </div>
 </div>
 
@@ -1931,7 +1931,10 @@ function setupPointer() {
 }
 
 // ================= MENU BUTTONS =================
+// why there is no 3D room (also used for B13)
+function noRoom() { return 'The 3D room has not loaded. Check the internet and reload.'; }
 async function begin(useCam) {
+  if (!renderer) { $('msg').textContent = noRoom(); return; }
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
   $('startCam').disabled = $('startMouse').disabled = true;
   let ok = true;
