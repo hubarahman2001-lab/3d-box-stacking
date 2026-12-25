@@ -1141,6 +1141,7 @@ function turnAdvice(cam) {
 }
 
 // ================= HINTS =================
+let shownHint = '';
 function updateHint() {
   const cam = mode === 'cam';
   const twoHands = performance.now() - trackedAt < 400 && tracked.length === 2;
@@ -1176,7 +1177,7 @@ function updateHint() {
   else if (hover) t = cam ? 'Hands on both sides of the box, then squeeze in to lift it ' : 'Hold the button down to lift it';
   else if (finderAt) t = cam ? (faceModel ? 'The next box is that way — turn your head towards the yellow arrow' : 'Hold your hands on the yellow arrow to go to the next box') : 'Click the yellow arrow to go to the next box';
   else t = cam ? (faceModel ? 'Walk on the spot = walk · turn your head = turn · reach for a box with both hands' : 'Point at a box · hands at the left / right edge = turn') : 'Click a box · A / D or ◀ ▶ = turn';
-  if ($('hint').textContent !== t) $('hint').textContent = t;
+  if (t !== shownHint) $('hint').textContent = shownHint = t;
 }
 
 // ================= TUTORIAL =================
