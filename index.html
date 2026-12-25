@@ -1877,16 +1877,17 @@ function stopCamera() {
 }
 
 // ================= MOUSE / TOUCH =================
+let dragId = null;                 // which finger (or the mouse) is carrying the box
 function setupPointer() {
   const c = $('scene');
-  const move = e => { if (mode !== 'mouse') return; input.u = e.clientX / window.innerWidth; input.v = e.clientY / window.innerHeight; input.active = true; };
+  const move = e => { if (mode !== 'mouse' || (held && e.pointerId !== dragId)) return; input.u = e.clientX / window.innerWidth; input.v = e.clientY / window.innerHeight; input.active = true; };
   c.addEventListener('pointermove', move);
   c.addEventListener('pointerdown', e => {
-    if (mode !== 'mouse' || !playing || paused) return;
+    if (mode !== 'mouse' || !playing || paused || held) return;
     move(e); input.down = true;
     try { c.setPointerCapture(e.pointerId); } catch (err) {}
     const b = findHover();
-    if (b && !tooFar(b)) pickUp(b);                                    // in reach: lift it
+    if (b && !tooFar(b)) { pickUp(b); dragId = e.pointerId; }                                // in reach: lift it
     else if (b) walkTo(b.mesh.position.x, b.mesh.position.z, WALK_STOP); // too far: walk over to it
   });
   // mouse wheel while carrying = spin the box
@@ -1896,7 +1897,7 @@ function setupPointer() {
     wheelAcc += e.deltaY;
     if (Math.abs(wheelAcc) > 60) { turnHeld(wheelAcc > 0 ? 'spinCW' : 'spinCCW'); wheelAcc = 0; }
   }, { passive: false });
-  const up = e => { if (mode !== 'mouse') return; input.down = false; if (e.pointerType !== 'mouse') input.active = false; };
+  const up = e => { if (mode !== 'mouse' || (held && e.pointerId !== dragId)) return; input.down = false; if (e.pointerType !== 'mouse') input.active = false; };
   c.addEventListener('pointerup', up);
   c.addEventListener('pointercancel', up);
   const KEYMAP = { w: 'fwd', arrowup: 'fwd', s: 'back', arrowdown: 'back', a: 'left', arrowleft: 'left', d: 'right', arrowright: 'right' };
