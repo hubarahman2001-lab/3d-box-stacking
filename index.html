@@ -260,6 +260,15 @@
   </div>
 </div>
 
+<div id="clearAsk" class="overlay hidden">
+  <div class="card">
+    <h1>Clear results?</h1>
+    <p>All results saved on this laptop will be deleted. This can't be undone.</p>
+    <button class="main" id="clearNo">Keep them</button>
+    <button class="alt" id="clearYes">Delete all results</button>
+  </div>
+</div>
+
 <div id="paused" class="overlay hidden">
   <div class="card">
     <h1>Paused</h1>
@@ -2027,9 +2036,9 @@ $('name').value = loadSaved('name', '');
 $('name').addEventListener('input', showLevels);
 $('openResults').addEventListener('click', showResults);
 $('resClose').addEventListener('click', () => $('results').classList.add('hidden'));
-$('resClear').addEventListener('click', () => {
-  if (confirm('Delete all results saved on this laptop? This can\'t be undone.')) { save('runs', []); showResults(); showLevels(); }
-});
+$('resClear').addEventListener('click', () => $('clearAsk').classList.remove('hidden'));
+$('clearNo').addEventListener('click', () => $('clearAsk').classList.add('hidden'));
+$('clearYes').addEventListener('click', () => { $('clearAsk').classList.add('hidden'); save('runs', []); showResults(); showLevels(); });
 $('recal').addEventListener('click', () => { if (mode === 'cam' && playing && !paused) startCalibration(); });
 $('startCam').addEventListener('click', () => begin(true));
 $('startMouse').addEventListener('click', () => begin(false));
