@@ -1901,7 +1901,7 @@ function setupPointer() {
   c.addEventListener('pointercancel', up);
   const KEYMAP = { w: 'fwd', arrowup: 'fwd', s: 'back', arrowdown: 'back', a: 'left', arrowleft: 'left', d: 'right', arrowright: 'right' };
   window.addEventListener('keydown', e => {
-    if (mode !== 'mouse') return;
+    if (mode !== 'mouse' || !playing) return;
     const k = e.key.toLowerCase();
     if (KEYMAP[k]) { keys[KEYMAP[k]] = true; e.preventDefault(); }
   });
@@ -1909,7 +1909,7 @@ function setupPointer() {
   window.addEventListener('blur', () => { keys.left = keys.right = keys.fwd = keys.back = false; });
   // keys that work in both modes
   window.addEventListener('keydown', e => {
-    if (!mode || e.repeat) return;
+    if (!mode || !playing || e.repeat) return;
     const k = e.key.toLowerCase();
     if (k === 'p' || k === 'escape') { if (paused) resume(); else pause(); }
     if (k === 'm') toggleMute();
