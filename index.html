@@ -1579,7 +1579,7 @@ function pause() {
 function resume() {
   if (!paused) return;
   paused = false;
-  if (timing) startTime += performance.now() - pausedAt;    // the time spent paused doesn't count
+  if (timing && !calibrating) startTime += performance.now() - pausedAt;    // the time spent paused doesn't count
   input.lastSeen = performance.now();                       // don't drop the box for the time spent paused
   lastT = performance.now();
   $('paused').classList.add('hidden');
@@ -1588,8 +1588,9 @@ function resume() {
 // ================= GET READY: MEASURE YOUR REACH =================
 // Standing further from the camera makes your hands look smaller and move less in the picture, so the game measures
 // how big your hands look and where you hold them, and sets how far you need to move to reach the edges of the screen.
+let calibAt = 0;
 function startCalibration() {
-  calibrating = true; calibT = 0; calibSamples = [];
+  calibrating = true; calibT = 0; calibSamples = []; calibAt = performance.now();
   if (held) drop();
   $('calib').classList.remove('hidden');
   $('calibBar').style.width = '0';
@@ -1618,6 +1619,7 @@ function calibUpdate(dt) {
     cal.rx = clamp(REACH_X * palm / camAspect, 0.16, 0.8);
     cal.ry = clamp(REACH_Y * palm, 0.16, 0.8);
     calibrating = false;
+    if (timing) startTime += performance.now() - calibAt;   // Re-measure time doesn't count
     $('calib').classList.add('hidden');
     note = '✔ Ready! Your hands now reach the whole screen'; noteUntil = performance.now() + 2500;
     beep(880, 0.08); setTimeout(() => beep(1175, 0.12), 90);
