@@ -357,7 +357,7 @@ const LEVELS = [
 const TUTORIAL = { id: 'tutorial', name: 'Tutorial', tag: '', extra: 0, tipped: 0, rules: ['upright', 'labelOut'], layers: [ ['M'] ] };
 const GAP = 0.9;                 // distance between boxes that sit side by side in the plan
 const BUILD = { x: 0, z: -5.6, w: 6, d: 3 };                           // where the build zone is, and its size
-const ROOM = { minX: -7.4, maxX: 7.4, minZ: -7.4, maxZ: 8.4, maxY: 4.5 };   // boxes can't leave this space
+const ROOM = { minX: -7.4, maxX: 7.4, minZ: -6.8, maxZ: 8.4, maxY: 4.5 };   // boxes can't leave this space
 const WALK = { minX: -7, maxX: 7, minZ: -3.6, maxZ: 8 };               // where you can walk (not into the build zone)
 
 const THREE_URLS = [
@@ -1223,7 +1223,7 @@ function walkTo(x, z, stop, turnOnly, fromFront) {
     const a = base + k * 0.3, sx = x + Math.sin(a) * stop, sz = z + Math.cos(a) * stop;
     if (clear(sx, sz)) { spot = { x: sx, z: sz }; break; }
   }
-  if (!spot) spot = { x: clamp(x + Math.sin(base) * stop, WALK.minX, WALK.maxX), z: clamp(z + Math.cos(base) * stop, WALK.minZ, WALK.maxZ) };
+  if (!spot) spot = { x: clamp(x, WALK.minX, WALK.maxX), z: clamp(z + stop, WALK.minZ, WALK.maxZ) };   // else straight in front of it
   autoGo = { x: spot.x, z: spot.z, turnOnly: false, face: { x, z }, best: Infinity, stuck: 0 };
   beep(440, 0.06);
 }
