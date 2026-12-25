@@ -1949,7 +1949,10 @@ function setupPointer() {
 
 // ================= MENU BUTTONS =================
 // why there is no 3D room (also used for B13)
-function noRoom() { return 'The 3D room has not loaded. Check the internet and reload.'; }
+function noRoom() {
+  return window.THREE ? 'This browser cannot show 3D. Try an up-to-date Chrome or Edge with graphics turned on.'
+                      : 'The 3D room has not loaded. Check the internet and reload.';
+}
 async function begin(useCam) {
   if (!renderer) { $('msg').textContent = noRoom(); return; }
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
@@ -2052,7 +2055,7 @@ loadScript(THREE_URLS).then(() => {
   placeCamera();
   setupPointer();
   requestAnimationFrame(frame);
-}).catch(() => { $('msg').textContent = 'Could not download the 3D library. Check the internet and reload.'; });
+}).catch(() => { $('msg').textContent = noRoom(); });
 </script>
 </body>
 </html>
