@@ -1828,6 +1828,7 @@ async function startCamera() {
   await video.play();
   camAspect = (video.videoWidth || 640) / (video.videoHeight || 480);
   camStream = stream;
+  stream.getVideoTracks()[0].onended = () => camFailed('The camera stopped. Check it is connected, then start again.');
   if (hands) { msg.textContent = ''; return true; }      // hand tracking is already downloaded from last time
 
   msg.textContent = 'Downloading hand tracking…';
@@ -1858,11 +1859,12 @@ async function startCamera() {
   } catch (e) { faceModel = null; }       // without it you turn with your hands at the screen edges instead
 
   // keep sending camera pictures to the hand tracker (and, about 15 times a second, to the head finder)
-  let busy = false, faceAt = 0;
+  let busy = false, faceAt = 0, fails = 0;
   const tick = async () => {
     if (camStream && !busy && video.readyState >= 2) {
       busy = true;
-      try { await hands.send({ image: video }); } catch (e) {}
+      try { await hands.send({ image: video }); fails = 0; }
+      catch (e) { if (++fails === 5) camFailed('Hand tracking could not load. Check the internet and reload, or play with mouse / touch.'); }
       if (faceModel && performance.now() - faceAt > 120) {
         faceAt = performance.now();
         try { await faceModel.send({ image: video }); } catch (e) {}
@@ -1875,6 +1877,9 @@ async function startCamera() {
   msg.textContent = '';
   return true;
 }
+
+// the camera or the tracking broke: back to the menu, saying why
+function camFailed(why) { if (mode === 'cam') { toMenu(); mode = null; } stopCamera(); $('msg').textContent = why; }
 
 // switch the camera off (back in the menu, or playing with the mouse)
 function stopCamera() {
