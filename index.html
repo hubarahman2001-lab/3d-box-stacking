@@ -1118,15 +1118,15 @@ function turnAdvice(cam) {
     const up = AXIS_Y.clone().applyQuaternion(rel);
     if (up.x < -0.7) return cam ? 'It\'s on its side — tilt your hands to the RIGHT (right hand down) to stand it up' : 'It\'s on its side — press X (or Tip ↷) to stand it up';
     if (up.x > 0.7) return cam ? 'It\'s on its side — tilt your hands to the LEFT (left hand down) to stand it up' : 'It\'s on its side — press Z (or ↶ Tip) to stand it up';
-    if (up.y < -0.7) return cam ? 'It\'s upside down — tilt your hands, level them, and tilt again' : 'It\'s upside down — press Z twice';
-    return cam ? 'It\'s lying on its back — push one hand forward to spin it, then tilt it up' : 'It\'s lying on its back — Q / E to spin it, then Z / X to stand it up';
+    if (up.y < -0.7) return cam ? 'It\'s upside down — tilt your hands, level them, and tilt again' : 'It\'s upside down — press Z (or ↶ Tip) twice';
+    return cam ? 'It\'s lying on its back — push one hand forward to spin it, then tilt it up' : 'It\'s lying on its back — Q / E (or Spin) to spin it, then Z / X (or Tip) to stand it up';
   }
   // which way to spin it: the one quarter turn that brings the label round to face out, or two if it faces straight away
   const after = how => AXIS_Z.clone().applyQuaternion(snapQ(turnQ(how).multiply(heldWorldQ()))).z > 0.9;
-  if (after('spinCCW')) return cam ? 'Label faces the wrong way — push your RIGHT hand towards the screen to spin it round to you' : 'Label faces the wrong way — press Q (or the wheel) to spin it round to you';
-  if (after('spinCW')) return cam ? 'Label faces the wrong way — push your LEFT hand towards the screen to spin it round to you' : 'Label faces the wrong way — press E (or the wheel) to spin it round to you';
+  if (after('spinCCW')) return cam ? 'Label faces the wrong way — push your RIGHT hand towards the screen to spin it round to you' : 'Label faces the wrong way — press Q (or ⟲ Spin, or the wheel) to spin it round to you';
+  if (after('spinCW')) return cam ? 'Label faces the wrong way — push your LEFT hand towards the screen to spin it round to you' : 'Label faces the wrong way — press E (or Spin ⟳, or the wheel) to spin it round to you';
   return cam ? 'Label faces away — push one hand towards the screen, level your hands, and push again (two quarter turns)'
-             : 'Label faces away — press Q twice to spin it round to you';
+             : 'Label faces away — press Q (or ⟲ Spin) twice to spin it round to you';
 }
 
 // ================= HINTS =================
