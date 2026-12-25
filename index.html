@@ -74,7 +74,7 @@
   #pad button { background: rgba(10,14,24,.72); border: 1px solid rgba(255,255,255,.2); color: #fff; font-size: 20px; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
   #pad button.on { background: #3d8bfd; }
   /* arrow that points to the nearest box still to be placed, when none is on screen */
-  #find { position: fixed; display: none; width: 0; height: 0; }
+  #find { position: fixed; display: none; width: 0; height: 0; z-index: 1; }
   #find span { position: absolute; left: -32px; top: -32px; width: 64px; height: 64px; border-radius: 50%;
     background: rgba(255, 210, 60, .95); color: #1a1f2c; font-size: 30px; font-weight: 900; cursor: pointer;
     display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 12px rgba(0,0,0,.45); }
