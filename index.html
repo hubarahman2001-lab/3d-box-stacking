@@ -161,6 +161,10 @@
 #restart{min-height:44px;}
 #name{min-height:44px;}
 
+@media (max-width:640px){ /* phones: each result wraps onto lines instead of running off the side */
+#resTable tr{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid rgba(255,255,255,.12);padding:4px 0}
+#resTable tr:first-child{display:none}#resTable td{border:0;padding:2px 8px}#resTable td.why{width:100%}}
+
 /* no visible scroll bars (scrolling still works) */
 *{scrollbar-width:none}*::-webkit-scrollbar{display:none}
 </style>
