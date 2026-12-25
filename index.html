@@ -1378,6 +1378,7 @@ function walk(dt) {
 }
 
 // ================= LIFTING WITH BOTH HANDS =================
+let oneT = 0;
 function handsGrip(dt) {
   const now = performance.now();
   const two = now - trackedAt < 300 && tracked.length === 2;
@@ -1386,6 +1387,8 @@ function handsGrip(dt) {
     if (two) gripApart = Math.min(gripApart, handsApart());   // how close together your hands are while holding it
     if (two && handsApart() > gripApart + RELEASE_APART) drop();
     else if (now - input.lastSeen > LOST_DROP * 1000) drop();
+    oneT = held && !two ? oneT + dt : 0;                        // only one hand in view for a while: say what to do
+    if (oneT > 1) { note = 'Only one hand seen — lower both hands to put it down'; noteUntil = now + 200; }
     return;
   }
   const sides = hover && !tooFar(hover) ? handsOnSides(hover) : { ok: false, l: false, r: false };
