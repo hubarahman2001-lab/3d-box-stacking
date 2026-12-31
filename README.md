@@ -35,8 +35,8 @@ Every box needs **two labels in its own colour, on two opposite sides**. Each ro
 | Fragile | Purple | top + bottom |
 
 1. Lift the box and look at its sides. Missing a label? Carry it to the **label table** and put it down: the view moves in close.
-2. **Turn it:** drag the box sideways or up and down, a quarter turn at a time. With the camera, pinch (thumb and first finger) and drag. The four arrows round the box and the keys W A S D, Q / E, Z / X do the same.
-3. **Slap it on:** drag a label from the rolls at the bottom onto the side it belongs on and let go. With the camera, pinch a roll, carry the label over and open your fingers. Wrong colour or wrong side: the label falls off and it counts as a mistake.
+2. **Turn it:** drag the box sideways or up and down, a quarter turn at a time. With the camera, hold a hand on one of the arrows (or pinch the box and drag). The four arrows round the box and the keys W A S D, Q / E, Z / X do the same.
+3. **Slap it on:** drag a label from the rolls at the bottom onto the side it belongs on and let go. With the camera, hold your fingertips on a label until the ring is full, then hold it still over the side (pinching works too). Wrong colour or wrong side: the label falls off and it counts as a mistake.
 4. When both labels are on and the box is the right way round, the view steps back and you can stack it.
 
 A box with a label missing can't be stacked. **Step back** leaves the table early.
@@ -105,6 +105,7 @@ Controls:
 - `REACH_X`, `REACH_Y`, `CALIB_TIME`: how much hand movement covers the screen, and how long to hold still on the Get ready card.
 - `REGRAB_WAIT`, `REGRAB_AWAY`: after putting a box down, how long before you can lift again, and how long your hands must be off the box first.
 - `TURN_DEAD`, `TURN_FULL`: how far to turn your head to start turning, and to turn at full speed.
+- `TAKE`, `PLACE`: how many seconds to hold a hand on a label or an arrow, and a label on the box.
 - `PINCH_ON`, `PINCH_OFF`: how close thumb and first finger must be to pinch, and how far apart to let go.
 - `BOB_START`, `BOB_FULL`, `BOB_KEEP`: how much your head must bob when you walk on the spot, and how long you keep walking after you stop.
 - `LEAN_IN`, `LEAN_BACK` (and the `_FULL` ones): how far to lean or step in / back to walk forward / back.
