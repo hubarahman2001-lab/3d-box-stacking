@@ -166,6 +166,30 @@
 #resTable tr{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid rgba(255,255,255,.12);padding:4px 0}
 #resTable tr:first-child{display:none}#resTable td{border:0;padding:2px 8px}#resTable td.why{width:100%}}
 
+/* label table: close-up of the box, turn arrows round it, label rolls along the bottom */
+#bench{position:fixed;inset:0;display:none;pointer-events:none;z-index:4}
+body.bench #bench{display:block}
+body.bench #pad,body.bench #rules,body.bench #rotPad{display:none!important}
+#bench button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#tray{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;padding:18px 10px 10px;background:rgba(21,23,26,.92);border-radius:6px;max-width:calc(100% - 16px)}
+#tray::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;border-radius:6px 6px 0 0;background:var(--tape)}
+.roll{width:104px;min-width:0;padding:8px 6px;background:#2d323a;color:#fff;border-bottom:4px solid var(--c);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:14px;line-height:1.15}
+.roll small{font-size:12px;font-weight:500;color:#d4d8df}
+.roll svg{width:44px;height:44px;display:block}
+.roll.on,.roll.over{background:#454c57}
+.tq{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(21,23,26,.85);color:var(--yel);border:2px solid var(--yel)}
+.tq .ic{width:26px;height:26px;margin:0}
+.tq.over,.tq:active{background:var(--yel);color:#15171a}
+#benchDone{position:absolute;right:12px;top:42%;min-height:44px;background:rgba(21,23,26,.9);color:#fff;border:2px solid rgba(255,255,255,.3)}
+#benchDone.over{border-color:var(--yel)}
+#benchCount{position:absolute;left:12px;top:42%;background:rgba(21,23,26,.9);border-left:4px solid var(--yel);border-radius:4px;padding:10px 14px;font-weight:700}
+.stick{position:fixed;width:104px;margin:-36px 0 0 -52px;pointer-events:none;z-index:7;display:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5));transform:rotate(-5deg)}
+.stick img{width:100%;display:block}
+.stick.fall{display:block;transition:transform .7s cubic-bezier(.5,0,.9,.6),opacity .7s;transform:translateY(45vh) rotate(70deg);opacity:0}
+#rules i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+@media (max-width:640px){.roll{width:84px;font-size:13px}#benchCount{top:auto;bottom:178px}#benchDone{top:auto;bottom:178px}}
+@media (max-height:460px){.roll{flex-direction:row;width:auto;gap:6px;text-align:left}.roll svg{width:28px;height:28px}#tray{padding:14px 8px 6px;bottom:6px}.tq{width:44px;height:44px;margin:-22px 0 0 -22px}}
+
 /* no visible scroll bars (scrolling still works) */
 *{scrollbar-width:none}*::-webkit-scrollbar{display:none}
 </style>
@@ -194,7 +218,18 @@
 </div>
 <div id="find"><span>➜</span><b>go to next box</b></div>
 <div id="rules"></div>
+<div id="bench">
+  <button class="tq" data-turn="left" aria-label="Turn left"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6 3.5 11 9 16M4 11h10a6 6 0 0 1 6 6v2"/></svg></button>
+  <button class="tq" data-turn="right" aria-label="Turn right"><svg class="ic" viewBox="0 0 24 24"><path d="m15 6 5.5 5-5.5 5m5-5H10a6 6 0 0 0-6 6v2"/></svg></button>
+  <button class="tq" data-turn="up" aria-label="Roll away from you"><svg class="ic" viewBox="0 0 24 24"><path d="m6 9 5-5.500 5 5.500M11 4v10a6 6 0 0 0 6 6h2"/></svg></button>
+  <button class="tq" data-turn="down" aria-label="Roll towards you"><svg class="ic" viewBox="0 0 24 24"><path d="m6 15 5 5.500 5-5.500M11 20V10a6 6 0 0 1 6-6h2"/></svg></button>
+  <div id="benchCount"></div>
+  <button id="benchDone">Step back</button>
+  <div id="tray"></div>
+</div>
+<div class="stick" id="stick"><img alt=""></div>
 <div id="rotPad">
+  <button data-r="rollBack" title="Roll away from you (R)">Roll away</button><button data-r="rollFwd" title="Roll towards you (F)">Roll closer</button>
   <button data-r="tipCCW" title="Tip left (Z)">↶ Tip</button><button data-r="tipCW" title="Tip right (X)">Tip ↷</button>
   <button data-r="spinCCW" title="Spin left (Q)">⟲ Spin</button><button data-r="spinCW" title="Spin right (E)">Spin ⟳</button>
 </div>
@@ -214,7 +249,7 @@
 <div id="menu" class="overlay">
   <div class="card">
     <h1><svg class="ic" viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/></svg>3D Box Stacking</h1>
-    <p>Practise handling boxes the right way: pick them up, turn them the right way round and stack them in the yellow <b>build zone</b> exactly like the see-through plan shows, following the rules for each plan.</p>
+    <p>Check each box for its two colour labels, slap on the ones that are missing at the <b>label table</b>, then stack the boxes in number order in the yellow <b>build zone</b>.</p>
     <input id="name" maxlength="40" autocomplete="off" placeholder="Your name (your results are saved under it)">
     <button class="tut" id="tutorial">New here? Try the tutorial first</button>
     <div class="row" id="levels"></div>
@@ -231,7 +266,8 @@
       <div><b>Hands on both sides of a box, squeeze in</b> = pick it up</div>
       <div><b>Twist the box with your hands</b>: tilt them like a steering wheel to tip it, push one hand forward to spin it</div>
       <div><b>Move your hands apart</b> = put it down · then drop your hands before picking up the next one</div>
-      <div style="opacity:.75">Mouse: hold on a box to carry it · Q / E or mouse wheel = spin it · Z / X = tip it · click a far box or the yellow arrow to walk to it · W A S D or arrows = walk / turn · P = pause</div>
+      <div><b>At the label table</b>: pinch the box and drag to turn it any way · pinch a label, carry it to the right side of the box and let go to slap it on</div>
+      <div style="opacity:.75">Mouse: hold on a box to carry it · Q / E or mouse wheel = spin it · Z / X = tip it · R / F = roll it · label table: drag the box to turn it, drag a label onto it · click a far box or the yellow arrow to walk to it · W A S D or arrows = walk / turn · P = pause</div>
     </div>
   </div>
 </div>
@@ -330,50 +366,62 @@ const FACE_URLS = [
 ];
 // ===== EXAMPLE box types and rules: replace these with your company's real ones =====
 // BOX TYPES. key = the letter used for this type in the plans below. kg is printed on the box.
+// Every box needs two labels in its own colour (colour = the label's name), on two opposite sides:
+// labels: 'topBottom', 'leftRight' or 'frontBack'.
 const TYPES = [
-  { key: 'H', name: 'Heavy',   kg: 20, color: '#d64545' },
-  { key: 'M', name: 'Medium',  kg: 10, color: '#e08a1e' },
-  { key: 'L', name: 'Light',   kg: 4,  color: '#2f9a5f' },
-  { key: 'F', name: 'Fragile', kg: 3,  color: '#8a5cd6', fragile: true }
+  { key: 'H', name: 'Heavy',   kg: 20, color: '#d64545', colour: 'Red',    labels: 'topBottom' },
+  { key: 'M', name: 'Medium',  kg: 10, color: '#e08a1e', colour: 'Orange', labels: 'leftRight' },
+  { key: 'L', name: 'Light',   kg: 4,  color: '#2f9a5f', colour: 'Green',  labels: 'frontBack' },
+  { key: 'F', name: 'Fragile', kg: 3,  color: '#8a5cd6', colour: 'Purple', labels: 'topBottom', fragile: true }
 ];
+const FACES = ['right', 'left', 'top', 'bottom', 'front', 'back'];                 // the box's sides, as printed on it
+const PAIRS = { topBottom: [2, 3], leftRight: [1, 0], frontBack: [4, 5] };         // which two sides each kind of pair is
 // THE RULES. Each plan lists which of these it checks. Breaking one counts as a mistake, and the trainee
 // is told why (text = shown on screen during the plan, tip = shown on the results screen).
 const RULES = {
   upright:    { icon: '↑', text: 'This side up: the arrows on the box point up',     tip: 'Turn the box so its arrows point up before you put it down.' },
-  labelOut:   { icon: '▣', text: 'Label facing out, towards you',                     tip: 'Spin the box so its white label faces out of the stack.' },
+  labelOut:   { icon: '▣', text: 'Front facing out, towards you',                     tip: 'Spin the box so the side with its name and weight faces out of the stack.' },
   heavyLow:   { icon: '▼', text: 'Heavy boxes low: never on top of lighter boxes',    tip: 'Put the heaviest boxes down first, at the bottom.' },
   fragileTop: { icon: '◇', text: 'Nothing on top of a fragile box',                   tip: 'Fragile boxes go last, on the top layer.' },
-  order:      { icon: '≡', text: 'Build from the bottom up, one layer at a time',     tip: 'Fill each layer before starting the one above it.' },
-  wrongSpot:  { icon: '●', text: 'Each box on its own spot in the plan',              tip: 'Match the box to the see-through box in the plan: same type, same way round.' }
+  order:      { icon: '≡', text: 'Stack in number order: 1, 2, 3…',                   tip: 'Look for the bright number in the plan: that spot comes next.' },
+  wrongSpot:  { icon: '●', text: 'Each box on its own spot in the plan',              tip: 'Match the box to the see-through box in the plan: same type, same way round.' },
+  labels:     { icon: '▤', text: 'Two labels on every box before it is stacked',      tip: 'Turn the box round and check both sides. Missing a label? Take it to the label table first.' },
+  labelColour:{ icon: '▥', text: 'Label in the box’s own colour',                     tip: 'Match the label to the coloured bar on the front of the box.' },
+  labelSide:  { icon: '◫', text: 'Labels on the right two sides, opposite each other', tip: 'Each colour has its own two sides. The list of rules and the label rolls show which.' }
 };
 // THE PLANS, played in this order ("Next plan" goes down the list).
 // layers: one entry per layer, bottom layer first.
 //   A layer can be one row of box letters:          ['H', 'H', 'M']
 //   or several rows, front row first (deeper plans): [ ['H', 'H'], ['M', '.'] ]   '.' = no box there
 //   Each row is centred, so a shorter row sits in the middle (that's how the pyramids work).
-// rules: which RULES this plan checks ('order' and 'wrongSpot' always apply).
+// The spots are numbered in this order: bottom layer first, back row before front row, left to right.
+// rules: which RULES this plan checks ('order', 'wrongSpot' and the label rules always apply).
+// bare / single: the share of boxes that start with no labels / with only one of the two (the rest have both).
 // tipped: the share of boxes that start the wrong way round (0 = none, 1 = all).
 // extra: spare boxes that are NOT in the plan, so you have to pick the right ones.
 const LEVELS = [
-  { id: 'wall',    name: 'Wall',        tag: 'Easy',   extra: 0, tipped: 0.3, rules: ['upright', 'heavyLow'],
+  { id: 'wall',    name: 'Wall',        tag: 'Easy',   extra: 0, tipped: 0.3, bare: 0.33, single: 0.33, rules: ['upright', 'heavyLow'],
     layers: [ ['H', 'H', 'H'], ['M', 'M', 'M'] ] },
-  { id: 'tower',   name: 'Tower',       tag: 'Easy',   extra: 1, tipped: 0.4, rules: ['upright', 'heavyLow', 'fragileTop'],
+  { id: 'tower',   name: 'Tower',       tag: 'Easy',   extra: 1, tipped: 0.4, bare: 0.25, single: 0.5, rules: ['upright', 'heavyLow', 'fragileTop'],
     layers: [ ['H'], ['M'], ['L'], ['F'] ] },
-  { id: 'pyramid', name: 'Pyramid',     tag: 'Normal', extra: 1, tipped: 0.4, rules: ['upright', 'labelOut', 'heavyLow'],
+  { id: 'pyramid', name: 'Pyramid',     tag: 'Normal', extra: 1, tipped: 0.4, bare: 0.34, single: 0.34, rules: ['upright', 'labelOut', 'heavyLow'],
     layers: [ ['H', 'H', 'H'], ['M', 'M'], ['L'] ] },
-  { id: 'lshape',  name: 'L-shape',     tag: 'Normal', extra: 2, tipped: 0.5, rules: ['upright', 'labelOut', 'heavyLow', 'fragileTop'],
+  { id: 'lshape',  name: 'L-shape',     tag: 'Normal', extra: 2, tipped: 0.5, bare: 0.3, single: 0.45, rules: ['upright', 'labelOut', 'heavyLow', 'fragileTop'],
     layers: [ [['H', 'H', 'H'], ['H', '.', '.']], [['M', '.', '.'], ['L', '.', '.']], [['F', '.', '.'], ['.', '.', '.']] ] },
-  { id: 'cube',    name: 'Cube',        tag: 'Hard',   extra: 2, tipped: 0.5, rules: ['upright', 'labelOut', 'heavyLow', 'fragileTop'],
+  { id: 'cube',    name: 'Cube',        tag: 'Hard',   extra: 2, tipped: 0.5, bare: 0.38, single: 0.38, rules: ['upright', 'labelOut', 'heavyLow', 'fragileTop'],
     layers: [ [['H', 'H'], ['H', 'H']], [['M', 'L'], ['M', 'F']] ] },
-  { id: 'big',     name: 'Big pyramid', tag: 'Hard',   extra: 3, tipped: 0.5, rules: ['upright', 'labelOut', 'heavyLow', 'fragileTop'],
+  { id: 'big',     name: 'Big pyramid', tag: 'Hard',   extra: 3, tipped: 0.5, bare: 0.3, single: 0.4, rules: ['upright', 'labelOut', 'heavyLow', 'fragileTop'],
     layers: [ ['H', 'H', 'H', 'H'], ['M', 'M', 'M'], ['L', 'L'], ['F'] ] }
 ];
 // the tutorial: one box right in front of you, lying on its side
-const TUTORIAL = { id: 'tutorial', name: 'Tutorial', tag: '', extra: 0, tipped: 0, rules: ['upright', 'labelOut'], layers: [ ['M'] ] };
+const TUTORIAL = { id: 'tutorial', name: 'Tutorial', tag: '', extra: 0, tipped: 0, bare: 0, single: 1, rules: ['upright', 'labelOut'], layers: [ ['M'] ] };
 const GAP = 0.9;                 // distance between boxes that sit side by side in the plan
 const BUILD = { x: 0, z: -5.6, w: 6, d: 3 };                           // where the build zone is, and its size
 const ROOM = { minX: -7.4, maxX: 7.4, minZ: -6.5, maxZ: 8.4, maxY: 4.5 };   // boxes can't leave this space
 const WALK = { minX: -7, maxX: 7, minZ: -3.6, maxZ: 8 };               // where you can walk (not into the build zone)
+
+const TABLE = { x: -4.5, z: -0.6, w: 1.9, d: 1.1, h: 0.75 };                // the label table: its place on the floor and its size
+const BENCH = { x: TABLE.x, y: TABLE.h + BOX / 2, z: TABLE.z };        // where a box sits on it
 
 const THREE_URLS = [
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
@@ -470,6 +518,7 @@ const cal = { cx: 0.5, cy: 0.5, rx: 0.6, ry: 0.6 };
 let calibrating = false, calibT = 0, calibSamples = [];
 let rotWant = null, rotT = 0, rotArmed = true;   // the turn your hands are asking for, how long, and whether they've been back to neutral
 let mistakes = {};               // this round's mistakes: { rule: count }
+let bench = null;                // the box being labelled at the table (see LABEL TABLE)
 let wheelAcc = 0;                // mouse wheel spin (adds up until it's enough for one turn)
 
 // ================= BUILD THE 3D ROOM =================
@@ -500,7 +549,7 @@ function faceCanvas(t, face) {
   const g = c.getContext('2d');
   cardboard(g);
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  if (face === 'side') {
+  if (face === 'left' || face === 'right' || face === 'back') {
     upArrows(g, 18, 60, '#1d1d1d');
     g.fillStyle = '#1d1d1d'; g.font = 'bold 20px system-ui, sans-serif'; g.fillText('THIS WAY UP', 128, 106);
     if (t.fragile) { glass(g, 128, 126, 62, '#c62828'); g.fillStyle = '#c62828'; g.font = 'bold 24px system-ui, sans-serif'; g.fillText('FRAGILE', 128, 206); }
@@ -510,24 +559,60 @@ function faceCanvas(t, face) {
     g.fillStyle = '#fbfaf5'; g.fillRect(30, 62, 196, 178);
     g.fillStyle = t.color; g.fillRect(30, 62, 196, 46);
     g.fillStyle = '#fff'; g.font = 'bold 32px system-ui, sans-serif'; g.fillText(t.name.toUpperCase(), 128, 87);
-    g.fillStyle = '#1d1d1d'; g.font = 'bold 50px system-ui, sans-serif'; g.fillText(t.kg + ' kg', 128, 144);
-    if (t.fragile) glass(g, 196, 120, 34, '#c62828');
+    g.fillStyle = '#1d1d1d'; g.font = 'bold 34px system-ui, sans-serif'; g.fillText(t.kg + ' kg', 128, 128);
+    if (t.fragile) glass(g, 200, 113, 28, '#c62828');
     g.fillStyle = '#1d1d1d';
-    for (let x = 50, i = 0; x < 206; i++) { const w = [3, 2, 5, 2, 3, 6, 2][i % 7]; g.fillRect(x, 182, w, 44); x += w + 3; }
+    for (let x = 50, i = 0; x < 206; i++) { const w = [3, 2, 5, 2, 3, 6, 2][i % 7]; g.fillRect(x, 156, w, 66); x += w + 3; }
   } else if (face === 'top') {
     g.fillStyle = 'rgba(160, 112, 50, .55)'; g.fillRect(100, 0, 56, 256);   // packing tape
     g.fillStyle = t.color; g.fillRect(12, 12, 56, 56);
-    g.fillStyle = '#1d1d1d'; g.font = 'bold 26px system-ui, sans-serif'; g.fillText('TOP', 190, 40);
-  }
+    g.fillStyle = '#1d1d1d'; g.font = 'bold 26px system-ui, sans-serif'; g.fillText('TOP', 200, 32);
+  } else { g.fillStyle = '#1d1d1d'; g.font = 'bold 26px system-ui, sans-serif'; g.fillText('BOTTOM', 128, 32); }
+  if (face !== 'top' && face !== 'bottom') { g.fillStyle = '#1d1d1d'; g.font = 'bold 17px system-ui, sans-serif'; g.fillText(face.toUpperCase(), 128, 241); }
   return new THREE.CanvasTexture(c);
 }
 const TEXTURES = [];               // per type: [ +x, -x, +y, -y, +z, -z ] faces (made when the 3D room is built)
 function makeTextures() {
   AXIS_X = new THREE.Vector3(1, 0, 0); AXIS_Y = new THREE.Vector3(0, 1, 0); AXIS_Z = new THREE.Vector3(0, 0, 1);
-  for (const t of TYPES) {
-    const side = faceCanvas(t, 'side');
-    TEXTURES.push([side, side, faceCanvas(t, 'top'), faceCanvas(t, 'bottom'), faceCanvas(t, 'front'), side]);
-  }
+  for (const t of TYPES) TEXTURES.push(FACES.map(f => faceCanvas(t, f)));
+  LABELS = TYPES.map((t, i) => new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(labelCanvas(i)), roughness: 0.5 }));
+}
+
+// ----- the colour labels -----
+let LABELS = [];                   // one material per type
+const SIGNS = ['M4 4h16v16H4z', 'M12 3l10 18H2z', 'M12 2a10 10 0 1 0 .01 0z', 'M12 1l11 11-11 11L1 12z'];   // a shape per colour, for people who see colours differently
+function labelCanvas(kind) {
+  const t = TYPES[kind], c = document.createElement('canvas'); c.width = 260; c.height = 160;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fffdf6'; g.fillRect(0, 0, 260, 160);
+  g.fillStyle = t.color; g.fillRect(10, 10, 240, 140);
+  g.save(); g.translate(24, 26); g.scale(2.6, 2.6); g.fillStyle = '#fff'; g.fill(new Path2D(SIGNS[kind % 4])); g.restore();
+  g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = '700 42px "Barlow Condensed", system-ui, sans-serif'; g.fillText(t.name.toUpperCase(), 100, 58);
+  g.fillStyle = '#fffdf6'; g.fillRect(24, 100, 212, 38);
+  g.fillStyle = '#1d1d1d';
+  for (let x = 32, i = 0; x < 226; i++) { const w = [3, 6, 2, 4, 2, 7, 3][i % 7]; g.fillRect(x, 105, w, 28); x += w + 4; }
+  return c;
+}
+function needs(kind) { return PAIRS[TYPES[kind].labels]; }                      // the two sides that need a label
+function missing(b) { return needs(b.kind).filter(f => !b.labels[f]); }
+function labelled(b) { return !missing(b).length; }
+function sidesText(kind) { return needs(kind).map(f => FACES[f]).join(' + '); }
+// a small drawing of a box with the two labelled sides in colour
+function pairIcon(kind) {
+  const t = TYPES[kind], P = { topBottom: '<path d="M12 13h20M12 35h20" stroke-width="6"/>', leftRight: '<path d="M10 15v18M34 15v18" stroke-width="6"/>',
+    frontBack: '<path d="M18 8h20v20" stroke-width="5"/><rect x="11" y="16" width="19" height="19" fill="' + t.color + '"/>' }[t.labels];
+  return '<svg viewBox="0 0 44 44"><rect x="10" y="13" width="24" height="22" fill="#c99d63"/><g fill="none" stroke="' + t.color + '">' + P + '</g></svg>';
+}
+// put a label on one side of a box
+function stickLabel(b, face) {
+  const m = new THREE.Mesh(stickLabel.geo = stickLabel.geo || new THREE.PlaneGeometry(BOX * 0.58, BOX * 0.357), LABELS[b.kind]);
+  const n = new THREE.Vector3().setComponent(face >> 1, face % 2 ? -1 : 1);
+  if (face >> 1 === 1) m.rotation.x = -n.y * Math.PI / 2; else m.rotation.y = Math.atan2(n.x, n.z);
+  m.position.copy(n).multiplyScalar(BOX / 2 + 0.004);
+  if (face >> 1 !== 1) m.position.y = -BOX * 0.227;                             // low on the sides, so the arrows stay visible
+  m.receiveShadow = true;
+  b.mesh.add(m); b.labels[face] = m;
+  return m;
 }
 function boxMaterials(kind) { return TEXTURES[kind].map(map => new THREE.MeshStandardMaterial({ map, roughness: 0.85 })); }
 function ghostMaterials(kind) { return TEXTURES[kind].map(map => new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0.2, depthWrite: false })); }
@@ -607,6 +692,8 @@ function buildScene() {
     new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
   zone.rotation.x = -Math.PI / 2; zone.position.set(BUILD.x, 0.006, BUILD.z + 0.5); scene.add(zone);
 
+  buildTable();
+
   // ring on the floor that shows where the carried box will land
   landRing = new THREE.Mesh(new THREE.RingGeometry(BOX * 0.5, BOX * 0.62, 40),
     new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
@@ -615,6 +702,34 @@ function buildScene() {
   onResize();
   window.addEventListener('resize', onResize);
 }
+
+// the label table: steel legs, a wooden top with a striped edge, four label rolls and its name on the floor
+function buildTable() {
+  const T = new THREE.Group(); T.position.set(TABLE.x, 0, TABLE.z); scene.add(T);
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; T.add(m); return m; };
+  const steel = new THREE.MeshStandardMaterial({ color: 0x8d97a6, roughness: 0.4, metalness: 0.5 });
+  const c = document.createElement('canvas'); c.width = 256; c.height = 16;
+  const g = c.getContext('2d'); g.fillStyle = '#ffc400'; g.fillRect(0, 0, 256, 16); g.strokeStyle = '#15171a'; g.lineWidth = 11;
+  for (let i = -16; i < 280; i += 32) { g.beginPath(); g.moveTo(i, 20); g.lineTo(i + 24, -4); g.stroke(); }
+  const tape = new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c), roughness: 0.7 }), wood = new THREE.MeshStandardMaterial({ color: 0xb98a55, roughness: 0.75 });
+  add(new THREE.BoxGeometry(TABLE.w, 0.07, TABLE.d), [tape, tape, wood, wood, tape, tape], 0, TABLE.h - 0.035, 0);
+  for (const x of [-1, 1]) for (const z of [-1, 1]) add(new THREE.BoxGeometry(0.07, TABLE.h - 0.07, 0.07), steel, x * (TABLE.w / 2 - 0.08), (TABLE.h - 0.07) / 2, z * (TABLE.d / 2 - 0.08));
+  add(new THREE.BoxGeometry(TABLE.w - 0.16, 0.04, TABLE.d - 0.16), steel, 0, 0.2, 0);
+  TYPES.forEach((t, i) => {                                 // the rolls, two on each side of where the box sits
+    const x = (i % 2 ? 1 : -1) * 0.7, z = i < 2 ? -0.28 : 0.2;
+    add(new THREE.CylinderGeometry(0.15, 0.15, 0.16, 28), new THREE.MeshStandardMaterial({ color: t.color, roughness: 0.55 }), x, TABLE.h + 0.08, z);
+    add(new THREE.CylinderGeometry(0.06, 0.06, 0.165, 20), new THREE.MeshStandardMaterial({ color: 0xe9dcc3, roughness: 0.9 }), x, TABLE.h + 0.083, z);
+  });
+  const f = document.createElement('canvas'); f.width = 512; f.height = 128;
+  const k = f.getContext('2d'); k.fillStyle = '#ffc400'; k.fillRect(0, 0, 512, 128); k.fillStyle = '#15171a'; k.fillRect(8, 8, 496, 112);
+  k.fillStyle = '#ffc400'; k.font = '700 78px "Barlow Condensed", system-ui, sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText('LABEL TABLE', 256, 68);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.475), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(f) }));
+  sign.rotation.x = -Math.PI / 2; sign.position.set(0, 0.008, TABLE.d / 2 + 0.4); T.add(sign);
+}
+// is a box at this spot on (or partly over) the table?
+function overTable(x, z) { return Math.abs(x - TABLE.x) < TABLE.w / 2 + BOX * 0.45 && Math.abs(z - TABLE.z) < TABLE.d / 2 + BOX * 0.45; }
+function onBench(b) { const p = b.mesh.position; return !b.held && Math.abs(p.x - BENCH.x) < 0.1 && Math.abs(p.z - BENCH.z) < 0.1; }
+function benchFree(except) { return !boxes.some(b => b !== except && onBench(b)); }
 
 function onResize() {
   const w = window.innerWidth, h = window.innerHeight;
@@ -632,7 +747,7 @@ function placeCamera() {
 
 // ================= THE PLAN (see-through boxes showing what to build) =================
 function buildPlan() {
-  slots.forEach(s => { scene.remove(s.ghost); scene.remove(s.edges); });
+  slots.forEach(s => { scene.remove(s.ghost); scene.remove(s.edges); scene.remove(s.num); });
   slots = [];
   const geo = new THREE.BoxGeometry(BOX * 0.98, BOX * 0.98, BOX * 0.98);
   const edgeGeo = new THREE.EdgesGeometry(geo);
@@ -650,6 +765,16 @@ function buildPlan() {
       slots.push(s);
     }));
   });
+  slots.sort((a, b) => a.level - b.level || a.z - b.z || a.x - b.x);           // the order to stack in
+  slots.forEach((s, i) => {                                                    // its number, floating on the front of the spot
+    s.n = i + 1;
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d');
+    g.fillStyle = '#ffc400'; g.beginPath(); g.arc(64, 64, 58, 0, 7); g.fill();
+    g.fillStyle = '#15171a'; g.font = '700 84px "Barlow Condensed", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s.n, 64, 69);
+    s.num = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
+    s.num.position.set(s.x, s.y, s.z + BOX / 2); scene.add(s.num);
+  });
 }
 
 // is this point inside the build zone (with a little margin)?
@@ -663,12 +788,15 @@ function updateSlots(t) {
   const at = (b, s) => Math.abs(b.mesh.position.x - s.x) < 0.12 && Math.abs(b.mesh.position.z - s.z) < 0.12 && Math.abs(b.mesh.position.y - s.y) < 0.12;
   for (const s of slots) {
     // done = the right type of box, sitting there the right way round
-    s.filled = boxes.some(b => !b.held && b.resting && b.kind === s.kind && at(b, s) && !orientIssue(b.q));
+    s.filled = boxes.some(b => !b.held && b.resting && b.kind === s.kind && at(b, s) && !orientIssue(b.q) && labelled(b));
     s.taken = !s.filled && boxes.some(b => !b.held && b.resting && at(b, s));   // a box is there, but the wrong way round
   }
+  const next = slots.find(s => !s.filled);                          // number order: only the lowest number still empty can be filled
   for (const s of slots) {
-    s.open = !s.filled && !s.taken && slots.every(o => o.level !== s.level - 1 || Math.abs(o.x - s.x) > BOX * 0.95 || Math.abs(o.z - s.z) > BOX * 0.95 || o.filled);
-    const wanted = held && s.open && held.kind === s.kind;          // the carried box belongs here
+    s.open = s === next && !s.taken;
+    const wanted = held && s.open && held.kind === s.kind && labelled(held);   // the carried box belongs here
+    s.num.visible = !s.filled && !s.taken;
+    s.num.material.opacity = s.open ? 1 : 0.45; s.num.scale.setScalar(s.open ? 0.42 + 0.03 * Math.sin(t / 200) : 0.26);
     s.ghost.visible = s.edges.visible = !s.filled && !s.taken;
     const op = wanted ? 0.4 + 0.2 * Math.sin(t / 130) : s.open ? 0.24 : 0.07;
     s.ghost.material.forEach(m => { m.opacity = op; });
@@ -678,6 +806,7 @@ function updateSlots(t) {
 
 // ================= BOXES =================
 function newGame() {
+  if (bench) closeBench();
   boxes.forEach(b => scene.remove(b.mesh));
   boxes = []; held = null; hover = null; magnet = null; landRing.visible = false;
   autoGo = null; gripT = 0; rearm = null; apartHist = []; lastMagnet = null; dwell = { key: null, t: 0 }; note = ''; noteUntil = 0;
@@ -692,13 +821,18 @@ function newGame() {
   // one box for every spot in the plan, plus the spare ones
   const kinds = slots.map(s => s.kind);
   for (let i = 0; i < (level.extra || 0); i++) kinds.push(Math.floor(Math.random() * TYPES.length));
-  kinds.sort(() => Math.random() - 0.5);
-  for (const kind of kinds) {
+  // how many labels each box starts with: 0, 1 or 2 (shared out over the plan's boxes, so every round has some of each)
+  const n = slots.length, bare = Math.round(n * level.bare), single = Math.round(n * level.single);
+  const deal = kinds.map((kind, i) => i < n ? null : Math.floor(Math.random() * 3));
+  slots.map((s, i) => i).sort(() => Math.random() - 0.5).forEach((i, k) => { deal[i] = k < bare ? 0 : k < bare + single ? 1 : 2; });
+  const start = kinds.map((kind, i) => ({ kind, has: deal[i] })).sort(() => Math.random() - 0.5);
+  for (const { kind, has } of start) {
     const mesh = new THREE.Mesh(geo, boxMaterials(kind));
     mesh.castShadow = true; mesh.receiveShadow = true;
     // red outline, shown when the box is on its spot but the wrong way round
     const warn = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xff3b3b }));
     warn.scale.setScalar(1.04); warn.visible = false; mesh.add(warn);
+    const offTable = p => Math.abs(p.x - TABLE.x) > 1.9 || Math.abs(p.z - TABLE.z) > 1.7;
     const free = () => boxes.every(o => Math.abs(o.mesh.position.x - mesh.position.x) > BOX * 1.4 || Math.abs(o.mesh.position.z - mesh.position.z) > BOX * 1.4);
     if (level === TUTORIAL) mesh.position.set(0, BOX / 2, player.z - WALK_STOP);   // right in front of you, in reach
     else {
@@ -706,18 +840,22 @@ function newGame() {
       let ok = false;
       for (let tries = 0; tries < 400 && !ok; tries++) {
         mesh.position.set(-6.5 + Math.random() * 13, BOX / 2, -2.8 + Math.random() * 5.2);
-        ok = inView(mesh.position) && !inZone(mesh.position.x, mesh.position.z, 0.9) && free() &&
+        ok = inView(mesh.position) && offTable(mesh.position) && !inZone(mesh.position.x, mesh.position.z, 0.9) && free() &&
              Math.hypot(mesh.position.x - player.x, mesh.position.z - player.z) > 2.4;
       }
       for (let tries = 0; tries < 300 && !ok; tries++) {
         mesh.position.set(-6.5 + Math.random() * 13, BOX / 2, -2.8 + Math.random() * 10);
-        ok = Math.hypot(mesh.position.x - player.x, mesh.position.z - player.z) > 2.4 && free();
+        ok = Math.hypot(mesh.position.x - player.x, mesh.position.z - player.z) > 2.4 && offTable(mesh.position) && free();
       }
     }
     const q = spawnTurn();
     mesh.quaternion.copy(q);
     scene.add(mesh);
-    boxes.push({ mesh, kind, q, rq: new THREE.Quaternion(), warn, vy: 0, resting: true, held: false, wasRight: false, justDropped: false });
+    const b = { mesh, kind, q, rq: new THREE.Quaternion(), warn, vy: 0, resting: true, held: false, wasRight: false, justDropped: false, labels: {} };
+    const pair = needs(kind), first = level === TUTORIAL ? 0 : Math.floor(Math.random() * 2);
+    if (has > 0) stickLabel(b, pair[first]);
+    if (has > 1) stickLabel(b, pair[1 - first]);
+    boxes.push(b);
   }
   tut = level === TUTORIAL ? { step: 0, sawLeft: false, sawRight: false } : null;
   timing = false; startTime = 0; playing = true; paused = false;
@@ -740,7 +878,7 @@ function spawnTurn() {
 // is this box done: on a spot of the plan for its type, the right way round? (then it can't be picked up again)
 function isRight(b) {
   const p = b.mesh.position;
-  return !b.held && b.resting && !orientIssue(b.q) &&
+  return !b.held && b.resting && !orientIssue(b.q) && labelled(b) &&
     slots.some(s => s.kind === b.kind && Math.abs(p.x - s.x) < 0.12 && Math.abs(p.z - s.z) < 0.12 && Math.abs(p.y - s.y) < 0.12);
 }
 
@@ -758,14 +896,17 @@ function updateMistakes(flash) {
   el.classList.toggle('bad', n > 0);
   if (flash) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
 }
+function missingText(b) { const n = missing(b).length; return n === 2 ? 'This box has no labels' : 'This box is missing a label'; }
 // why a box can't go on this spot of the plan: [rule, message]
 function wrongSpotReason(b, s) {
   const T = TYPES[b.kind], S = TYPES[s.kind];
   if (s.taken) return [null, 'That spot already has a box on it — move that one first'];
-  if (!s.open) return ['order', RULES.order.text + ' — fill the layer underneath first'];
+  if (T.name === S.name && !labelled(b)) return ['labels', missingText(b) + '. Take it to the label table first'];
   if (hasRule('heavyLow') && T.kg > S.kg && s.level > 0) return ['heavyLow', 'Too heavy for up here: a ' + T.kg + ' kg box must not go on top of lighter boxes'];
   if (hasRule('fragileTop') && T.fragile && slots.some(o => o.level > s.level && Math.abs(o.x - s.x) < BOX && Math.abs(o.z - s.z) < BOX))
     return ['fragileTop', 'Fragile boxes go on top — other boxes would be stacked on this one'];
+  const next = slots.find(o => !o.filled);
+  if (!s.open && T.name === S.name) return ['order', 'Number ' + next.n + ' comes first, this is spot ' + s.n];
   return ['wrongSpot', 'That spot is for a ' + S.name + ' (' + S.kg + ' kg) box'];
 }
 // a box you put down has landed: is it sitting on something it shouldn't be?
@@ -792,6 +933,7 @@ function updateScore() {
 // the nearest plan spot that this box could go into right now
 function slotNear(b, reach) {
   const p = b.mesh.position; let best = null, bestD = reach;
+  if (!labelled(b)) return null;                                    // labels first
   for (const s of slots) {
     if (!s.open || s.kind !== b.kind) continue;
     const d = Math.hypot(p.x - s.x, p.z - s.z);
@@ -808,7 +950,7 @@ function supportUnder(b) {
 // what is underneath a box: its height, and the boxes it sits on at that height
 function supportsUnder(b) {
   const p = b.mesh.position;
-  let h = 0, list = [];
+  let h = overTable(p.x, p.z) && p.y - BOX / 2 > TABLE.h - 0.3 ? TABLE.h : 0, list = [];
   for (const o of boxes) {
     if (o === b || o.held) continue;
     const q = o.mesh.position;
@@ -824,7 +966,7 @@ function supportsUnder(b) {
 
 // the top of the highest box at this spot on the floor (0 = bare floor)
 function heightAt(x, z, except) {
-  let h = 0;
+  let h = overTable(x, z) ? TABLE.h : 0;
   for (const o of boxes) {
     if (o === except || o.held) continue;
     const q = o.mesh.position;
@@ -850,6 +992,7 @@ function slideOffEdge(b, list) {
   }
   p.x = clamp(p.x, ROOM.minX, ROOM.maxX); p.z = clamp(p.z, ROOM.minZ, ROOM.maxZ);
   if (supportsUnder(b).h >= was.y - half - 0.02) { p.copy(was); return false; }   // against a wall: nowhere to slide
+  if (overTable(p.x, p.z)) besideTable(b);
   liftOutOfBoxes(b);
   return true;
 }
@@ -986,6 +1129,13 @@ function drop() {
   b.justDropped = true;
   const p = b.mesh.position;
   b.q = heldWorldQOf(b); b.mesh.quaternion.copy(b.q);      // it sits square, the way round you were holding it
+  if (magnet === BENCH || overTable(p.x, p.z) || (lastMagnet === BENCH && performance.now() - lastMagnetT < 450)) {   // put down on the label table
+    magnet = lastMagnet = null; b.justDropped = false; landRing.visible = false;
+    if (!benchFree(b)) { note = 'The label table is taken. Finish that box first'; noteUntil = performance.now() + 3000; besideTable(b); return; }
+    p.set(BENCH.x, BENCH.y, BENCH.z); b.resting = true; beep(120, 0.1, 'triangle', 0.18);
+    if (!labelled(b)) openBench(b);
+    return;
+  }
   // letting go moves your hands, which can nudge the box off its spot: use the spot it was on a moment ago
   const recent = performance.now() - lastMagnetT < 450 && lastMagnet && lastMagnet.open && lastMagnet.kind === b.kind ? lastMagnet : null;
   const s = magnet || recent || slotNear(b, SNAP);
@@ -995,7 +1145,7 @@ function drop() {
     if (issue) {
       b.warn.visible = true; b.justDropped = false;
       addMistake(issue, issue === 'upright' ? 'Wrong way up! ' + RULES.upright.text + '. Pick it up and turn it.'
-                                            : 'Label facing the wrong way! ' + RULES.labelOut.text + '. Pick it up and spin it.');
+                                            : 'Front facing the wrong way! ' + RULES.labelOut.text + '. Pick it up and spin it.');
     }
   } else {
     // dropped on a plan spot it doesn't belong on? Then it's pushed out of the build zone, so it can't get in the way.
@@ -1012,6 +1162,16 @@ function drop() {
   liftOutOfBoxes(b);
   landRing.visible = false;
   setGlow(b, false);
+}
+
+// move a box to a free spot on the floor next to the label table
+function besideTable(b) {
+  for (const [dx, dz] of [[1.8, 0], [1.8, 1], [1.8, -1], [0.9, 1.7], [-0.9, 1.7], [2.8, 0], [2.8, 1], [2.8, -1], [0, 2.7]]) {
+    const x = TABLE.x + dx, z = TABLE.z + dz;
+    if (boxes.some(o => o !== b && Math.abs(o.mesh.position.x - x) < BOX * 1.05 && Math.abs(o.mesh.position.z - z) < BOX * 1.05)) continue;
+    b.mesh.position.set(x, BOX / 2 + 0.3, z); return;
+  }
+  b.mesh.position.set(TABLE.x + 1.8, 3, TABLE.z);          // all taken: on top of one of them
 }
 
 // move a box to the floor just in front of the build zone, somewhere free
@@ -1054,10 +1214,10 @@ function carry() {
 
   // magnet: when you point at a spot in the plan that wants this box (and it's in reach), it is pulled there
   magnet = null;
-  let bestOff = 0.6;
+  let bestOff = labelled(held) ? 0.6 : 0.9;
   const v = new THREE.Vector3();
-  for (const s of slots) {
-    if (!s.open || s.kind !== held.kind) continue;
+  for (const s of labelled(held) ? slots : benchFree() ? [BENCH] : []) {          // missing a label: only the label table pulls it in
+    if (s !== BENCH && (!s.open || s.kind !== held.kind)) continue;
     if (Math.hypot(s.x - player.x, s.z - player.z) > CARRY_REACH + 0.4) continue;
     v.set(s.x, s.y, s.z).sub(ray.origin);
     const along = v.dot(ray.direction);                               // how far along the pointing line the spot is
@@ -1096,8 +1256,8 @@ function carry() {
 function heldWorldQOf(b) { return snapQ(yawQ(player.yaw).multiply(b.rq)); }
 
 // turn the carried box a quarter turn. tip = like a steering wheel (seen from where you stand), spin = round, seen from above
-const TURNS = { tipCCW: ['z', 1], tipCW: ['z', -1], spinCCW: ['y', 1], spinCW: ['y', -1] };
-function turnQ(how) { const [a, dir] = TURNS[how]; return new THREE.Quaternion().setFromAxisAngle(a === 'z' ? AXIS_Z : AXIS_Y, dir * Math.PI / 2); }
+const TURNS = { tipCCW: ['z', 1], tipCW: ['z', -1], spinCCW: ['y', 1], spinCW: ['y', -1], rollFwd: ['x', 1], rollBack: ['x', -1] };
+function turnQ(how) { const [a, dir] = TURNS[how]; return new THREE.Quaternion().setFromAxisAngle(a === 'z' ? AXIS_Z : a === 'x' ? AXIS_X : AXIS_Y, dir * Math.PI / 2); }
 function turnHeld(how) {
   if (!held || !TURNS[how]) return;
   held.rq.premultiply(turnQ(how));
@@ -1130,14 +1290,14 @@ function turnAdvice(cam) {
     if (up.x < -0.7) return cam ? 'It\'s on its side — tilt your hands to the RIGHT (right hand down) to stand it up' : 'It\'s on its side — press X (or Tip ↷) to stand it up';
     if (up.x > 0.7) return cam ? 'It\'s on its side — tilt your hands to the LEFT (left hand down) to stand it up' : 'It\'s on its side — press Z (or ↶ Tip) to stand it up';
     if (up.y < -0.7) return cam ? 'It\'s upside down — tilt your hands, level them, and tilt again' : 'It\'s upside down — press Z (or ↶ Tip) twice';
-    return cam ? 'It\'s lying on its back — push one hand forward to spin it, then tilt it up' : 'It\'s lying on its back — Q / E (or Spin) to spin it, then Z / X (or Tip) to stand it up';
+    return cam ? 'It\'s lying on its back — push one hand forward to spin it, then tilt it up' : (up.z > 0 ? 'Its top faces you — press R (or Roll away) to stand it up' : 'Its top faces away — press F (or Roll closer) to stand it up');
   }
   // which way to spin it: the one quarter turn that brings the label round to face out, or two if it faces straight away
   const after = how => AXIS_Z.clone().applyQuaternion(snapQ(turnQ(how).multiply(heldWorldQ()))).z > 0.9;
-  if (after('spinCCW')) return cam ? 'Label faces the wrong way — push your RIGHT hand towards the screen to spin it round to you' : 'Label faces the wrong way — press Q (or ⟲ Spin, or the wheel) to spin it round to you';
-  if (after('spinCW')) return cam ? 'Label faces the wrong way — push your LEFT hand towards the screen to spin it round to you' : 'Label faces the wrong way — press E (or Spin ⟳, or the wheel) to spin it round to you';
-  return cam ? 'Label faces away — push one hand towards the screen, level your hands, and push again (two quarter turns)'
-             : 'Label faces away — press Q (or ⟲ Spin) twice to spin it round to you';
+  if (after('spinCCW')) return cam ? 'The front faces the wrong way — push your RIGHT hand towards the screen to spin it round to you' : 'The front faces the wrong way — press Q (or ⟲ Spin, or the wheel) to spin it round to you';
+  if (after('spinCW')) return cam ? 'The front faces the wrong way — push your LEFT hand towards the screen to spin it round to you' : 'The front faces the wrong way — press E (or Spin ⟳, or the wheel) to spin it round to you';
+  return cam ? 'The front faces away — push one hand towards the screen, level your hands, and push again (two quarter turns)'
+             : 'The front faces away — press Q (or ⟲ Spin) twice to spin it round to you';
 }
 
 // ================= HINTS =================
@@ -1147,6 +1307,7 @@ function updateHint() {
   const twoHands = performance.now() - trackedAt < 400 && tracked.length === 2;
   let t;
   if (performance.now() < noteUntil) t = note;
+  else if (bench) t = benchHint(cam);
   else if (tut) t = tutorialHint(cam, twoHands);
   else if (kept && held) t = 'You still have the box — press and hold, move it, then let go to put it down';
   else if (held) {
@@ -1154,7 +1315,8 @@ function updateHint() {
     const goal = heldGoal(), nearSpot = magnet || slotNear(held, SNAP) || (goal && Math.hypot(goal.x - player.x, goal.z - player.z) < 4);
     const letter = TYPES[held.kind].name, issue = orientIssue(heldWorldQ());
     const advice = issue === 'upright' || (issue === 'labelOut' && nearSpot) ? turnAdvice(cam) : null;
-    if (advice && (magnet || slotNear(held, SNAP))) t = 'Turn it first: ' + advice;
+    if (!labelled(held) && slots.some(s => !s.filled && s.kind === held.kind)) t = tableHint(cam);
+    else if (advice && (magnet || slotNear(held, SNAP))) t = 'Turn it first: ' + advice;
     else if (advice && !dwell.key) t = advice;
     else if (magnet || slotNear(held, SNAP)) t = cam ? 'Move your hands apart to put it down ✔' : 'Let go to put it down ✔';
     else if (dwell.key === 'zone' || dwell.key === 'find') t = 'Hold still — walking to the build zone…';
@@ -1162,7 +1324,7 @@ function updateHint() {
     else if (cam && faceModel && finderAt) t = 'Its spot is that way — turn your head towards the yellow arrow, then walk on the spot';
     else if (finderAt) t = 'Hold the box on the yellow arrow to go to its spot';
     else if (!slots.some(s => !s.filled && s.kind === held.kind)) t = 'No spot needs a ' + letter + ' box any more — it’s a spare, put it down outside the zone';
-    else if (!slots.some(s => s.open && s.kind === held.kind)) t = 'No free spot for a ' + letter + ' box yet — build the layer underneath first';
+    else if (!slots.some(s => s.open && s.kind === held.kind)) t = 'No free spot for a ' + letter + ' box yet — number ' + slots.find(s => !s.filled).n + ' comes first';
     else t = cam && faceModel ? 'Walk to the build zone (walk on the spot or lean in) and hold it over a glowing ' + letter + ' spot'
                               : 'Point it at a glowing ' + letter + ' spot · hold it over the build zone to walk there';
   }
@@ -1181,8 +1343,8 @@ function updateHint() {
 }
 
 // ================= TUTORIAL =================
-// steps: 0 show both hands · 1 turn left and right · 2 lift the box · 3 stand it upright · 4 spin the label to face you
-//        5 carry it to the build zone · 6 put it down
+// steps: 0 show both hands · 1 turn left and right · 2 lift the box · 3 carry it to the label table · 4 stick the missing label on
+//        5 lift it again · 6 stand it upright · 7 spin its front to face you · 8 carry it to the build zone · 9 put it down
 function tutorialUpdate() {
   if (!tut) return;
   const cam = mode === 'cam';
@@ -1194,15 +1356,9 @@ function tutorialUpdate() {
     if (manualTurn > 0.3) tut.sawRight = true;
     if (tut.sawLeft && tut.sawRight && manualTurn === 0) tut.step = 2;
   }
-  if (tut.step === 2 && held) tut.step = 3;
-  if (tut.step >= 3 && !held) tut.step = 2;                           // put it down on the way: lift it again
-  if (held && tut.step >= 3) {
-    const issue = orientIssue(heldWorldQ());
-    if (issue === 'upright') tut.step = 3;
-    else if (issue === 'labelOut') tut.step = 4;
-    else if (tut.step < 5) tut.step = 5;
-    if (tut.step === 5 && (magnet || slotNear(held, SNAP))) tut.step = 6;   // close enough: the box is pulled onto its spot
-    else if (tut.step === 6 && !(magnet || slotNear(held, SNAP))) tut.step = 5;
+  if (tut.step >= 2) {                      // from here on, the step follows from what you're doing
+    const near = held && (magnet || slotNear(held, SNAP)), issue = held && orientIssue(heldWorldQ());
+    tut.step = bench ? 4 : !held ? (labelled(boxes[0]) ? 5 : 2) : !labelled(held) ? 3 : issue === 'upright' ? 6 : issue ? 7 : near ? 9 : 8;
   }
   if (tut.step > before) beep(740, 0.1);
 }
@@ -1213,28 +1369,31 @@ function tutorialHint(cam, twoHands) {
   else if (tut.step === 1) s = !tut.sawLeft ? (cam ? (faceModel ? 'Turn your head to the LEFT to turn left' : 'Move your hands to the LEFT edge to turn left') : 'Press A (or ◀) to turn left')
                             : !tut.sawRight ? (cam ? (faceModel ? 'Now turn your head to the RIGHT' : 'Now the RIGHT edge to turn right') : 'Now press D (or ▶) to turn right')
                             : (cam ? (faceModel ? 'Good! Look straight at the screen again' : 'Good! Bring your hands back to the middle') : 'Good! Now let go of the key');
-  else if (tut.step === 2) s = finderAt ? (cam ? (faceModel ? 'The box is that way — turn your head towards the yellow arrow' : 'Hold your hands on the yellow arrow to go back to the box') : 'Click the yellow arrow to go back to the box')
+  else if (tut.step === 3) s = tableHint(cam);
+  else if (tut.step === 2 || tut.step === 5) s = finderAt ? (cam ? (faceModel ? 'The box is that way — turn your head towards the yellow arrow' : 'Hold your hands on the yellow arrow to go back to the box') : 'Click the yellow arrow to go back to the box')
                             : cam && grabBlock ? 'Drop your hands for a moment, then reach for the box again'
                             : cam && hover && tooFar(hover) ? 'Walk on the spot (or lean in) to get closer to the box ' 
                             : cam ? (twoHands ? 'Hands on the outlines either side of the box, then squeeze in ' : 'Show both hands to the camera ')
                             : 'Point at the box and hold the button down to lift it';
-  else if (tut.step === 3 || tut.step === 4) s = turnAdvice(cam) || 'Good — it\'s the right way round';
-  else if (tut.step === 5) s = cam && faceModel ? (finderAt ? 'Turn your head towards the yellow arrow, then walk on the spot (or lean in) to the BUILD ZONE'
+  else if (tut.step === 6 || tut.step === 7) s = turnAdvice(cam) || 'Good — it\'s the right way round';
+  else if (tut.step === 8) s = cam && faceModel ? (finderAt ? 'Turn your head towards the yellow arrow, then walk on the spot (or lean in) to the BUILD ZONE'
                                                             : 'Walk on the spot (or lean in) to carry it to the yellow BUILD ZONE, then hold it over the glowing spot')
                             : dwell.key ? 'Hold still — walking…' : finderAt ? 'Hold the box on the yellow arrow to go to its spot'
                             : 'Point the box at the yellow BUILD ZONE and hold still to walk there';
   else s = (cam ? 'Move your hands apart' : 'Let go') + ' to put it down ✔';
-  return 'Tutorial ' + (tut.step + 1) + '/7 · ' + s;
+  return 'Tutorial ' + (tut.step + 1) + '/10 · ' + s;
 }
 
 // ================= WALKING =================
+// how far a spot on the floor is from the label table
+function tableGap(x, z) { return Math.hypot(Math.max(Math.abs(x - TABLE.x) - TABLE.w / 2, 0), Math.max(Math.abs(z - TABLE.z) - TABLE.d / 2, 0)); }
 // walk by yourself to stand `stop` away from a place, facing it (or with turnOnly, just turn to face it).
 // The spot to stand on is chosen clear of boxes, trying a few angles round the place, so you never end up inside one.
 function walkTo(x, z, stop, turnOnly, fromFront) {
   if (turnOnly || !stop) { autoGo = { x, z, turnOnly: true, face: { x, z } }; beep(440, 0.06); return; }
   // the side of the place you're coming from; the build zone is always approached from the front, so "facing you" = facing out
   const base = fromFront ? 0 : Math.atan2(player.x - x, player.z - z);
-  const clear = (sx, sz) => sx > WALK.minX && sx < WALK.maxX && sz > WALK.minZ && sz < WALK.maxZ &&
+  const clear = (sx, sz) => sx > WALK.minX && sx < WALK.maxX && sz > WALK.minZ && sz < WALK.maxZ && tableGap(sx, sz) > PLAYER_R + 0.05 &&
     boxes.every(b => b.held || b.mesh.position.y > BOX * 1.2 ||
       Math.hypot(Math.max(Math.abs(sx - b.mesh.position.x) - BOX / 2, 0), Math.max(Math.abs(sz - b.mesh.position.z) - BOX / 2, 0)) > PLAYER_R + 0.05);
   let spot = null;
@@ -1255,7 +1414,7 @@ function nearestNeeded() {
   let best = null, bestD = Infinity;
   for (const b of boxes) {
     if (b.held || isRight(b) || !slots.some(s => !s.filled && s.kind === b.kind)) continue;
-    const now = slots.some(s => s.open && s.kind === b.kind);
+    const now = b.warn.visible || slots.some(s => s.open && s.kind === b.kind);
     const d = Math.hypot(b.mesh.position.x - player.x, b.mesh.position.z - player.z) + (now ? 0 : 100);
     if (d < bestD) { bestD = d; best = b; }
   }
@@ -1264,6 +1423,7 @@ function nearestNeeded() {
 
 // the nearest spot in the plan that the carried box can go into now (null for a spare box)
 function heldGoal() {
+  if (!labelled(held)) return slots.some(s => !s.filled && s.kind === held.kind) ? BENCH : null;   // labels first
   let best = null, bestD = Infinity;
   for (const s of slots) {
     if (!s.open || s.kind !== held.kind) continue;
@@ -1275,7 +1435,7 @@ function heldGoal() {
 
 // the yellow arrow: carrying a box = walk to the build zone; empty-handed = walk over to the nearest box still needed
 function goToNextBox() {
-  if (held) { const s = heldGoal(); if (s) walkTo(s.x, s.z, 2.8, false, true); return; }
+  if (held) { const s = heldGoal(); if (s) walkTo(s.x, s.z, s === BENCH ? 2.4 : 2.8, false, s !== BENCH); return; }
   const b = nearestNeeded();
   if (b) walkTo(b.mesh.position.x, b.mesh.position.z, WALK_STOP);
 }
@@ -1298,6 +1458,12 @@ function zonePoint() {
   return null;
 }
 
+// is the pointer on the label table?
+function atTable() {
+  const ray = pointerRay(), v = new THREE.Vector3(BENCH.x, TABLE.h, BENCH.z).sub(ray.origin), along = v.dot(ray.direction);
+  return along > 0 && v.addScaledVector(ray.direction, -along).length() < 1;
+}
+
 // where to walk to when you carry a box to the build zone (you stop 3 m in front of this point)
 function zoneTarget(pt) {
   return { x: clamp(pt ? pt.x : BUILD.x, BUILD.x - BUILD.w / 2 + 1, BUILD.x + BUILD.w / 2 - 1), z: BUILD.z };
@@ -1313,7 +1479,8 @@ function updateDwell(dt) {
     if (finderAt && Math.hypot(px - finderAt.x, py - finderAt.y) < 80) key = 'find';
     else if (held && !magnet) {
       const pt = zonePoint();
-      if (pt) {
+      if (!labelled(held) && atTable()) key = 'bench';
+      else if (pt) {
         const zt = zoneTarget(pt);
         if (Math.hypot(zt.x - player.x, zt.z - player.z) > 3.3) key = 'zone';   // not already standing at the zone
       }
@@ -1325,6 +1492,7 @@ function updateDwell(dt) {
     dwell.t += dt;
     if (dwell.t >= DWELL) {
       if (key === 'find') goToNextBox();
+      else if (key === 'bench') walkTo(BENCH.x, BENCH.z, 2.4);
       else if (key === 'zone') { const zt = zoneTarget(zonePoint()); walkTo(zt.x, zt.z, 3.0, false, true); }
       else walkTo(key.mesh.position.x, key.mesh.position.z, WALK_STOP);
       dwell = { key: null, t: 0 };
@@ -1387,6 +1555,11 @@ function walk(dt) {
     if (d >= PLAYER_R) continue;
     if (d > 0.0001) { player.x = cx + dx / d * PLAYER_R; player.z = cz + dz / d * PLAYER_R; }
     else player.z = q.z + BOX / 2 + PLAYER_R;                // standing right inside one: step out the front
+  }
+  if (!autoGo && tableGap(player.x, player.z) < PLAYER_R) {   // nor through the label table
+    const cx = clamp(player.x, TABLE.x - TABLE.w / 2, TABLE.x + TABLE.w / 2), cz = clamp(player.z, TABLE.z - TABLE.d / 2, TABLE.z + TABLE.d / 2);
+    const dx = player.x - cx, dz = player.z - cz, d = Math.hypot(dx, dz);
+    if (d > 0.0001) { player.x = cx + dx / d * PLAYER_R; player.z = cz + dz / d * PLAYER_R; } else player.z = TABLE.z + TABLE.d / 2 + PLAYER_R;
   }
   player.x = clamp(player.x, WALK.minX, WALK.maxX); player.z = clamp(player.z, WALK.minZ, WALK.maxZ);
   placeCamera();
@@ -1454,9 +1627,196 @@ function drawGuides(sides) {
     if (!cam || !fresh || !h || (held && tracked.length === 2)) { el.style.display = 'none'; return; }
     el.style.display = 'block';
     el.style.left = (clamp(h.u, 0, 1) * W) + 'px'; el.style.top = (clamp(h.v, 0, 1) * H) + 'px';
-    el.classList.toggle('grip', gripT > 0 || !!held);
+    el.classList.toggle('grip', bench ? h.pinch : gripT > 0 || !!held);
   });
 }
+
+// ================= LABEL TABLE =================
+// a close-up of the box on the table. Pinch (or press) the box and drag = turn it any way, a quarter turn at a time.
+// Pinch a label from the rolls, carry it to a side of the box and let go = slap it on. The hands and the mouse share benchDown / Move / Up.
+const PINCH_ON = 0.42, PINCH_OFF = 0.62;   // thumb and first finger closer than this (in palm lengths) = pinching, further than that = let go
+
+function openBench(b) {
+  if (hover) setGlow(hover, false);
+  hover = null; autoGo = null; kept = false; input.down = false;
+  bench = { b, q: b.q.clone(), drag: null, lab: null, x: 0, y: 0, hand: null, lost: 0, doneAt: 0, popped: null, popT: 0, bump: 0 };
+  keys.left = keys.right = keys.fwd = keys.back = false;
+  $('eL').style.display = $('eR').style.display = $('dwell').style.display = 'none';
+  // nothing may stand between you and the table
+  boxes.forEach(o => { if (o !== b && o.mesh.position.z > BENCH.z && Math.abs(o.mesh.position.x - BENCH.x) < 2.2) o.mesh.visible = false; });
+  document.body.classList.add('bench');
+  benchCount();
+}
+function closeBench() {
+  if (!bench) return;
+  const b = bench.b;
+  b.q = bench.q; b.mesh.quaternion.copy(b.q); b.mesh.scale.setScalar(1);
+  if (bench.popped) bench.popped.scale.setScalar(1);
+  b.mesh.position.set(BENCH.x, BENCH.y, BENCH.z); b.resting = true; b.vy = 0;
+  boxes.forEach(o => { o.mesh.visible = true; });
+  bench = null; input.down = false; input.active = false;
+  $('stick').style.display = 'none';
+  document.querySelectorAll('#bench .over, #bench .on').forEach(e => e.classList.remove('over', 'on'));
+  document.body.classList.remove('bench');
+  if (mode === 'cam') grabBlock = { until: performance.now() + REGRAB_WAIT * 1000, away: 0 };
+  placeCamera();
+}
+function benchCount() { $('benchCount').textContent = (2 - missing(bench.b).length) + ' of 2 labels on'; }
+
+function benchTurn(dir) {
+  if (!bench || bench.doneAt || bench.drag) return;
+  const [ax, k] = { left: [AXIS_Y, -1], right: [AXIS_Y, 1], up: [AXIS_X, -1], down: [AXIS_X, 1], tipL: [AXIS_Z, 1], tipR: [AXIS_Z, -1] }[dir];
+  bench.q = snapQ(new THREE.Quaternion().setFromAxisAngle(ax, k * Math.PI / 2).multiply(bench.q));
+  beep(k > 0 ? 640 : 560, 0.07);
+}
+// which side of the box is at this point on screen? (-1 = not on the box)
+function benchFace(x, y) {
+  bench.b.mesh.updateMatrixWorld();
+  pointerRay(x / window.innerWidth, y / window.innerHeight);
+  const hit = raycaster.intersectObject(bench.b.mesh)[0];
+  if (!hit) return -1;
+  const n = hit.face.normal, i = Math.abs(n.x) > 0.5 ? 0 : Math.abs(n.y) > 0.5 ? 1 : 2;
+  return i * 2 + (n.getComponent(i) > 0 ? 0 : 1);
+}
+function pickLabel(kind) {
+  bench.lab = { kind, moved: 0 };
+  $('stick').firstElementChild.src = labelCanvas(kind).toDataURL();
+  document.querySelectorAll('.roll').forEach(e => e.classList.toggle('on', +e.dataset.roll === kind));
+  beep(900, 0.04, 'triangle', 0.1);
+}
+function letGoOfLabel(fall) {
+  const el = $('stick');
+  if (fall && el.style.display === 'block') { const c = el.cloneNode(true); c.removeAttribute('id'); c.style.display = ''; document.body.appendChild(c); void c.offsetWidth; c.classList.add('fall'); setTimeout(() => c.remove(), 750); }
+  bench.lab = null; el.style.display = 'none';
+  document.querySelectorAll('.roll').forEach(e => e.classList.remove('on'));
+}
+// the slap itself: a burst of noise
+function slapSound() {
+  if (!audio || muted) return;
+  try {
+    const n = audio.sampleRate * 0.09, buf = audio.createBuffer(1, n, audio.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+    const o = audio.createBufferSource(), g = audio.createGain(); o.buffer = buf; g.gain.value = 0.5; o.connect(g); g.connect(audio.destination); o.start();
+  } catch (e) {}
+  beep(150, 0.09, 'triangle', 0.25);
+}
+function slap(kind, face) {
+  const b = bench.b, T = TYPES[b.kind];
+  if (b.labels[face]) { note = 'The ' + FACES[face] + ' already has its label'; noteUntil = performance.now() + 2500; letGoOfLabel(false); return; }
+  if (kind !== b.kind) { addMistake('labelColour', 'Wrong colour: a ' + T.name + ' box takes ' + T.colour.toLowerCase() + ' labels'); letGoOfLabel(true); return; }
+  if (!needs(kind).includes(face)) { addMistake('labelSide', 'Not on the ' + FACES[face] + ': ' + T.colour.toLowerCase() + ' labels go on the ' + sidesText(kind)); letGoOfLabel(true); return; }
+  letGoOfLabel(false);
+  bench.popped = stickLabel(b, face); bench.popT = 0; bench.bump = 1;
+  slapSound(); benchCount(); noteUntil = 0;
+  if (labelled(b)) { bench.doneAt = performance.now() + 1100; [660, 880, 1175].forEach((f, i) => setTimeout(() => beep(f, 0.16), 120 + i * 90)); }
+}
+
+const benchButton = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest ? e.closest('#bench button') : null; };
+function benchPress(el) {                   // one of the buttons on screen
+  if (el.dataset.roll) pickLabel(+el.dataset.roll);
+  else if (el.dataset.turn) benchTurn(el.dataset.turn);
+  else closeBench();
+}
+function benchDown(x, y) {
+  if (bench.doneAt) return;
+  bench.x = x; bench.y = y;
+  const el = benchButton(x, y);
+  if (el) { if (el.dataset.roll || !bench.lab) benchPress(el); return; }
+  const m = Math.min(window.innerWidth, window.innerHeight), c = bench.b.mesh.position.clone().project(camera);
+  const near = Math.hypot((c.x + 1) / 2 * window.innerWidth - x, (1 - c.y) / 2 * window.innerHeight - y) < m * 0.36;   // on the box or close to it
+  if (!bench.lab && near) bench.drag = { x, y, axis: null, ang: 0 };
+}
+function benchMove(x, y) {
+  const d = bench.drag;
+  if (bench.lab) bench.lab.moved += Math.hypot(x - bench.x, y - bench.y);
+  bench.x = x; bench.y = y;
+  if (!d) return;
+  const dx = x - d.x, dy = y - d.y, m = Math.min(window.innerWidth, window.innerHeight);
+  if (!d.axis && Math.hypot(dx, dy) > m * 0.02) d.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';   // sideways = round, up / down = over
+  if (d.axis) d.ang = clamp((d.axis === 'x' ? dx : dy) / (m * 0.3) * Math.PI / 2, -Math.PI, Math.PI);
+}
+function dragQ(d, ang) { return new THREE.Quaternion().setFromAxisAngle(d.axis === 'x' ? AXIS_Y : AXIS_X, ang).multiply(bench.q); }
+function benchUp(x, y) {
+  const d = bench.drag;
+  if (d) {
+    bench.drag = null;
+    let k = Math.round(d.ang / (Math.PI / 2));
+    if (!k && Math.abs(d.ang) > 0.4) k = Math.sign(d.ang);          // a short swipe is a quarter turn too
+    if (k) { bench.q = snapQ(dragQ(d, k * Math.PI / 2)); beep(600, 0.07); }
+    return;
+  }
+  if (!bench.lab || bench.doneAt) return;
+  const el = benchButton(x, y);
+  if (el && el.dataset.roll && bench.lab.moved < 40) return;         // just clicked a roll: the label stays on the pointer, click the box next
+  const f = el ? -1 : benchFace(x, y);
+  if (f >= 0) slap(bench.lab.kind, f); else letGoOfLabel(false);
+}
+
+// the camera: the hand that pinches is the one that works, until it lets go
+function benchHands(dt) {
+  const fresh = performance.now() - trackedAt < 300, px = h => [clamp(h.u, 0, 1) * window.innerWidth, clamp(h.v, 0, 1) * window.innerHeight];
+  let h = null;
+  if (fresh && tracked.length) {
+    if (bench.hand) h = tracked.slice().sort((a, b) => Math.hypot(a.u - bench.hand.u, a.v - bench.hand.v) - Math.hypot(b.u - bench.hand.u, b.v - bench.hand.v))[0];
+    else h = tracked.find(q => q.pinch) || null;
+  }
+  if (bench.hand && !h) {                                            // lost the hand: nothing gets slapped on by accident
+    if ((bench.lost += dt) > 0.6) { bench.hand = null; bench.drag = null; if (bench.lab) letGoOfLabel(false); }
+    return;
+  }
+  bench.lost = 0;
+  if (h && !bench.hand) { bench.hand = { u: h.u, v: h.v }; benchDown(...px(h)); }
+  else if (h) {
+    bench.hand = { u: h.u, v: h.v };
+    if (h.pinch) benchMove(...px(h));
+    else { bench.hand = null; benchUp(bench.x, bench.y); }   // where it was just before letting go
+  }
+  if (!bench) return;                                                // stepped back
+  const over = fresh ? tracked.map(q => benchButton(...px(q))) : [];
+  document.querySelectorAll('#bench button').forEach(e => e.classList.toggle('over', over.includes(e)));
+}
+
+function benchCamera(k) {
+  const a = camera.aspect, d = 2.25 * clamp(0.85 / a, 1, 1.6), y = BENCH.y + 0.4;
+  camera.position.lerp(new THREE.Vector3(BENCH.x, y + d * 0.27, BENCH.z + d), k);
+  camera.rotation.x += (-0.34 - camera.rotation.x) * k;
+  camera.rotation.y += wrapAngle(-camera.rotation.y) * k;
+  camera.updateMatrixWorld();
+}
+function benchUpdate(dt) {
+  const k = 1 - Math.exp(-dt * 9), b = bench.b, m = b.mesh;
+  benchCamera(k);
+  if (mode === 'cam') { benchHands(dt); if (!bench) return; }
+  m.position.lerp(new THREE.Vector3(BENCH.x, BENCH.y + 0.4, BENCH.z), k);
+  if (bench.drag && bench.drag.axis) m.quaternion.copy(dragQ(bench.drag, bench.drag.ang));
+  else m.quaternion.slerp(bench.q, 1 - Math.exp(-dt * 14));
+  if (bench.popped) { bench.popT = Math.min(1, bench.popT + dt / 0.16); bench.popped.scale.setScalar(1.7 - 0.7 * bench.popT); }
+  bench.bump *= Math.exp(-dt * 12); m.scale.setScalar(1 - 0.07 * bench.bump);
+  const st = $('stick');
+  st.style.display = bench.lab ? 'block' : 'none'; st.style.left = bench.x + 'px'; st.style.top = bench.y + 'px';
+  // the turn arrows sit round the box
+  const c = m.position.clone().project(camera), W = window.innerWidth, H = window.innerHeight, x = (c.x + 1) / 2 * W, y = (1 - c.y) / 2 * H;
+  const up = m.position.clone().setY(m.position.y + BOX / 2).project(camera), off = Math.abs(up.y - c.y) / 2 * H * 1.55 + 34;
+  document.querySelectorAll('.tq').forEach(e => { const t = e.dataset.turn; e.style.left = x + (t === 'left' ? -off : t === 'right' ? off : 0) + 'px'; e.style.top = y + (t === 'up' ? -off : t === 'down' ? off : 0) + 'px'; });
+  if (bench.doneAt && performance.now() > bench.doneAt) closeBench();
+}
+function benchHint(cam) {
+  const b = bench.b, T = TYPES[b.kind], go = (tut ? 'Tutorial 5/10 · ' : '');
+  if (bench.doneAt) return go + '✔ Both labels on! Now lift it and stack it';
+  if (bench.lab) return go + (cam ? 'Open your fingers over the side it belongs on' : 'Drop it on the side it belongs on');
+  return go + T.name + ' box: ' + T.colour.toLowerCase() + ' labels on the ' + sidesText(b.kind) + '. ' + (cam ? 'Pinch and drag the box to turn it, pinch a label to take it' : 'Drag the box to turn it, drag a label onto it');
+}
+// carrying a box that's missing a label
+function tableHint(cam) {
+  const m = missingText(held);
+  if (!benchFree()) return 'The label table is taken. Put this box down and finish the one on the table first';
+  if (magnet === BENCH) return (cam ? 'Move your hands apart' : 'Let go') + ' to put it on the label table ✔';
+  if (dwell.key === 'bench' || dwell.key === 'find') return 'Hold still — walking to the label table…';
+  if (cam && faceModel) return m + (finderAt ? '. Turn your head towards the yellow arrow, then walk to the label table' : '. Walk to the LABEL TABLE and hold it over the top');
+  return m + (finderAt ? '. Hold it on the yellow arrow to go to the label table' : '. Hold it over the LABEL TABLE');
+}
+$('tray').innerHTML = TYPES.map((t, i) => '<button class="roll" data-roll="' + i + '" style="--c:' + t.color + '">' + pairIcon(i) + t.colour + '<small>' + sidesText(i) + '</small></button>').join('');
+document.querySelectorAll('#bench button').forEach(el => el.addEventListener('click', e => { if (e.detail === 0 && bench && !bench.doneAt) benchPress(el); }));   // keyboard only; the pointer goes through benchDown
 
 // ================= MAIN LOOP (runs every frame) =================
 let lastT = 0;
@@ -1467,6 +1827,11 @@ function frame(t) {
   if (mode === 'cam') { const k = 1 - Math.exp(-dt * 14); input.u += (input.tu - input.u) * k; input.v += (input.tv - input.v) * k; }   // glide every frame, not only when the tracker reports (it reports far less often than 60 times a second)
 
   if (calibrating && !paused) calibUpdate(dt);
+  else if (bench && !paused) {
+    benchUpdate(dt);
+    tutorialUpdate(); updateSlots(t); updateHint();
+    $('time').textContent = ((performance.now() - startTime) / 1000).toFixed(1) + ' s';
+  }
   else if (playing && !paused) {
     if (mode === 'cam' && performance.now() - input.lastSeen > 400 && !held) input.active = false;   // no hands: no pointer
 
@@ -1501,7 +1866,7 @@ function frame(t) {
 function updateFinder() {
   const el = $('find');
   finderAt = null;
-  if (!playing || paused || autoGo) { el.style.display = 'none'; return; }
+  if (!playing || paused || autoGo || bench) { el.style.display = 'none'; return; }
   const v = new THREE.Vector3();
   // 'on screen' = comfortably in view, not hiding in the turn zones at the edges
   const onScreen = p => { v.copy(p).project(camera); return v.z < 1 && Math.abs(v.x) < 0.72 && Math.abs(v.y) < 0.9; };
@@ -1509,10 +1874,10 @@ function updateFinder() {
   if (held) {                                            // carrying: the arrow leads to the spot in the plan this box goes in
     const s = heldGoal();
     if (!s || onScreen(new THREE.Vector3(s.x, s.y, s.z))) { el.style.display = 'none'; return; }
-    goal = new THREE.Vector3(s.x, s.y, s.z); el.lastElementChild.textContent = 'go to its spot';
+    goal = new THREE.Vector3(s.x, s.y, s.z); el.lastElementChild.textContent = s === BENCH ? 'go to label table' : 'go to its spot';
   } else {                                               // empty-handed: it leads to the nearest box still needed
     // the boxes that can go into the plan right now (or, if none can, the ones needed later)
-    let needed = boxes.filter(b => !b.held && !isRight(b) && slots.some(s => s.open && s.kind === b.kind));
+    let needed = boxes.filter(b => !b.held && !isRight(b) && (b.warn.visible || slots.some(s => s.open && s.kind === b.kind)));
     if (!needed.length) needed = boxes.filter(b => !b.held && !isRight(b) && slots.some(s => !s.filled && s.kind === b.kind));
     if (!needed.length || needed.some(b => onScreen(b.mesh.position))) { el.style.display = 'none'; return; }
     goal = (nearestNeeded() || needed[0]).mesh.position;
@@ -1595,6 +1960,7 @@ function win() {
 function pause() {
   if (!playing || paused) return;
   paused = true; pausedAt = performance.now();
+  if (bench) { bench.drag = null; bench.hand = null; if (bench.lab) letGoOfLabel(false); }
   if (mode === 'mouse') { input.down = false; keys.left = keys.right = keys.fwd = keys.back = false; kept = !!held; }   // the box stays with you
   $('paused').classList.remove('hidden');
 }
@@ -1721,7 +2087,8 @@ function onHand(res) {
     const palm = Math.max(0.0001, dist(0, 9));
     let hx = 1 - lm[9].x, hy = lm[9].y;                    // where it is in the (mirrored) camera picture
     if (bodyOk) { hx = head.x0 + (hx - head.x) * sc; hy = head.y0 + (hy - head.y) * sc; }
-    return { lm, palm: palm * sc,
+    const gap = dist(4, 8) / palm, was = tracked.slice().sort((a, b) => Math.hypot(a.x - 1 + lm[9].x, a.y - lm[9].y) - Math.hypot(b.x - 1 + lm[9].x, b.y - lm[9].y))[0];
+    return { lm, palm: palm * sc, pinch: gap < (was && was.pinch ? PINCH_OFF : PINCH_ON),
       x: 1 - lm[9].x, y: lm[9].y,
       u: (hx - cal.cx) / cal.rx + 0.5, v: (hy - cal.cy) / cal.ry + 0.55 };   // where that is on screen (hands at rest = middle)
   }).sort((a, b) => a.u - b.u);
@@ -1795,7 +2162,7 @@ function updateHandModels() {
   const dir = new THREE.Vector3(), target = new THREE.Vector3();
   if (held) held.mesh.updateMatrixWorld();
   // empty hands float at the distance of the box you're reaching for, so they look like they touch it
-  const reachDepth = hover && !tooFar(hover) ? camera.position.distanceTo(hover.mesh.position) - 0.1 : FREE_DEPTH;
+  const reachDepth = hover && !tooFar(hover) ? camera.position.distanceTo(hover.mesh.position) - 0.1 : bench ? 1.3 : FREE_DEPTH;
   for (let i = 0; i < 2; i++) {
     const m = handModels[i];
     // carrying with one hand lost: still draw both hands gripping the box
@@ -1914,7 +2281,7 @@ function setupPointer() {
   const move = e => { if (mode !== 'mouse' || (held && !kept && e.pointerId !== dragId)) return; input.u = e.clientX / window.innerWidth; input.v = e.clientY / window.innerHeight; input.active = true; };
   c.addEventListener('pointermove', move);
   c.addEventListener('pointerdown', e => {
-    if (mode !== 'mouse' || !playing || paused || (held && !kept)) return;
+    if (mode !== 'mouse' || !playing || paused || bench || (held && !kept)) return;
     move(e); input.down = true;
     try { c.setPointerCapture(e.pointerId); } catch (err) {}
     if (held) { kept = false; dragId = e.pointerId; return; }        // carrying on after a pause
@@ -1922,6 +2289,16 @@ function setupPointer() {
     if (b && !tooFar(b)) { pickUp(b); dragId = e.pointerId; }                                // in reach: lift it
     else if (b) walkTo(b.mesh.position.x, b.mesh.position.z, WALK_STOP); // too far: walk over to it
   });
+  // label table: the first finger (or the mouse) works, wherever it goes on screen
+  let benchId = null;
+  window.addEventListener('pointerdown', e => {
+    if (!bench || mode !== 'mouse' || paused || benchId !== null || (e.target !== c && !(e.target.closest && e.target.closest('#bench')))) return;
+    benchId = e.pointerId; if (e.target !== c) e.preventDefault();
+    benchDown(e.clientX, e.clientY);
+  });
+  window.addEventListener('pointermove', e => { if (bench && mode === 'mouse' && !paused && (benchId === null ? e.pointerType === 'mouse' : e.pointerId === benchId)) benchMove(e.clientX, e.clientY); });
+  window.addEventListener('pointerup', e => { if (e.pointerId !== benchId) return; benchId = null; if (bench) benchUp(e.clientX, e.clientY); });
+  window.addEventListener('pointercancel', e => { if (e.pointerId !== benchId) return; benchId = null; if (bench) { bench.drag = null; if (bench.lab) letGoOfLabel(false); } });
   // mouse wheel while carrying = spin the box
   c.addEventListener('wheel', e => {
     if (!held || !playing || paused) return;
@@ -1936,6 +2313,11 @@ function setupPointer() {
   window.addEventListener('keydown', e => {
     if (mode !== 'mouse' || !playing) return;
     const k = e.key.toLowerCase();
+    if (bench) {
+      const turn = { q: 'left', e: 'right', a: 'left', d: 'right', arrowleft: 'left', arrowright: 'right', w: 'up', r: 'up', arrowup: 'up', s: 'down', f: 'down', arrowdown: 'down', z: 'tipL', x: 'tipR' }[k];
+      if (turn && !paused && !e.repeat) { benchTurn(turn); e.preventDefault(); }
+      return;
+    }
     if (KEYMAP[k]) { keys[KEYMAP[k]] = true; e.preventDefault(); }
   });
   window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (KEYMAP[k]) keys[KEYMAP[k]] = false; });
@@ -1947,7 +2329,7 @@ function setupPointer() {
     if (k === 'p' || k === 'escape') { if (paused) resume(); else pause(); }
     if (k === 'm') toggleMute();
     if (k === 'c' && mode === 'cam' && playing && !paused) startCalibration();
-    const turn = { q: 'spinCCW', e: 'spinCW', z: 'tipCCW', x: 'tipCW' }[k];
+    const turn = { q: 'spinCCW', e: 'spinCW', z: 'tipCCW', x: 'tipCW', r: 'rollBack', f: 'rollFwd' }[k];
     if (turn && playing && !paused) turnHeld(turn);
   });
   // on-screen turn buttons (touch screens: hold the box with one finger, tap with another)
@@ -1992,12 +2374,14 @@ let calDone = false, calFor = '';   // measure once per camera start and per per
 
 // the rules for this plan, in the corner
 function showRules() {
-  const list = (level.rules || []).concat(['order']);
-  $('rules').innerHTML = '<b>RULES</b>' + list.map(r => '<div>' + RULES[r].icon + ' ' + RULES[r].text + '</div>').join('');
+  const list = ['labels'].concat(level.rules || [], ['order']);
+  $('rules').innerHTML = '<b>RULES</b>' + list.map(r => '<div>' + RULES[r].icon + ' ' + RULES[r].text + '</div>').join('') +
+    TYPES.map((t, i) => slots.some(s => s.kind === i) ? '<div><i style="background:' + t.color + '"></i>' + t.colour + ' labels: ' + sidesText(i) + '</div>' : '').join('');
   $('rules').style.display = 'block';
 }
 
 function toMenu() {
+  if (bench) closeBench();
   playing = false; paused = false; held = null; calibrating = false; calDone = false;
   $('calib').classList.add('hidden'); $('rules').style.display = 'none';
   stopCamera();
